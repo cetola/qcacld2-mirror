@@ -1642,7 +1642,7 @@ static int __is_driver_dfs_capable(struct wiphy *wiphy,
 
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(3,4,0)) || \
     defined (DFS_MASTER_OFFLOAD_IND_SUPPORT) || defined(WITH_BACKPORTS)
-    dfs_capability = !!(wiphy->flags & WIPHY_FLAG_DFS_OFFLOAD);
+    //dfs_capability = !!(wiphy->flags & WIPHY_FLAG_DFS_OFFLOAD);
 #endif
 
     temp_skbuff = cfg80211_vendor_cmd_alloc_reply_skb(wiphy, sizeof(u32) +
@@ -16786,7 +16786,7 @@ int wlan_hdd_cfg80211_init(struct device *dev,
 #if (LINUX_VERSION_CODE > KERNEL_VERSION(3,4,0)) || \
     defined (DFS_MASTER_OFFLOAD_IND_SUPPORT) || defined(WITH_BACKPORTS)
     if (pCfg->enableDFSMasterCap) {
-        wiphy->flags |= WIPHY_FLAG_DFS_OFFLOAD;
+      //wiphy->flags |= WIPHY_FLAG_DFS_OFFLOAD;
     }
 #endif
 
@@ -19949,10 +19949,11 @@ static void wlan_hdd_cfg80211_stop_p2p_dev(struct wiphy *wiphy,
 
 static int __wlan_hdd_cfg80211_change_beacon(struct wiphy *wiphy,
                                            struct net_device *dev,
-                                           struct cfg80211_beacon_data *params)
+                                           struct cfg80211_ap_update *params)
 {
     hdd_adapter_t *pAdapter =  WLAN_HDD_GET_PRIV_PTR(dev);
     hdd_context_t *pHddCtx;
+    struct cfg80211_beacon_data *bcon = &params->beacon;
     beacon_data_t *old,*new;
     int status;
 
@@ -19998,7 +19999,7 @@ static int __wlan_hdd_cfg80211_change_beacon(struct wiphy *wiphy,
         return -EINVAL;
     }
 
-    status = wlan_hdd_cfg80211_alloc_new_beacon(pAdapter, &new, params, 0);
+    status = wlan_hdd_cfg80211_alloc_new_beacon(pAdapter, &new, bcon, 0);
 
     if (status != VOS_STATUS_SUCCESS) {
         hddLog(VOS_TRACE_LEVEL_FATAL, FL("new beacon alloc failed"));
@@ -20006,7 +20007,7 @@ static int __wlan_hdd_cfg80211_change_beacon(struct wiphy *wiphy,
     }
 
     pAdapter->sessionCtx.ap.beacon = new;
-    status = wlan_hdd_cfg80211_start_bss(pAdapter, params, NULL, 0, 0);
+    status = wlan_hdd_cfg80211_start_bss(pAdapter, bcon, NULL, 0, 0);
 
     EXIT();
     return status;
@@ -20021,7 +20022,7 @@ static int __wlan_hdd_cfg80211_change_beacon(struct wiphy *wiphy,
  */
 static int wlan_hdd_cfg80211_change_beacon(struct wiphy *wiphy,
 					struct net_device *dev,
-					struct cfg80211_beacon_data *params)
+					struct cfg80211_ap_update *params)
 {
 	int ret;
 
@@ -20302,11 +20303,11 @@ static int __wlan_hdd_cfg80211_change_iface(struct wiphy *wiphy,
                 }
             }
 
-            if ((WLAN_HDD_SOFTAP == pAdapter->device_mode) &&
-                (pConfig->apRandomBssidEnabled)) {
+            /*if ((WLAN_HDD_SOFTAP == pAdapter->device_mode) &&
+              (pConfig->apRandomBssidEnabled)) {*/
                 /* To meet Android requirements create a randomized
                    MAC address of the form 02:1A:11:Fx:xx:xx */
-                get_random_bytes(&ndev->dev_addr[3], 3);
+            /*    get_random_bytes(&ndev->dev_addr[3], 3);
                 ndev->dev_addr[0] = 0x02;
                 ndev->dev_addr[1] = 0x1A;
                 ndev->dev_addr[2] = 0x11;
@@ -20315,7 +20316,7 @@ static int __wlan_hdd_cfg80211_change_iface(struct wiphy *wiphy,
                        VOS_MAC_ADDR_SIZE);
                 pr_info("wlan: Generated HotSpot BSSID "MAC_ADDRESS_STR"\n",
                         MAC_ADDR_ARRAY(ndev->dev_addr));
-            }
+            }*/
 
             hdd_set_ap_ops(pAdapter->dev);
 
@@ -20924,12 +20925,12 @@ static int __wlan_hdd_change_station(struct wiphy *wiphy,
                 vos_mem_copy(StaParams.extn_capability, params->ext_capab,
                              params->ext_capab_len);
 
-            if (NULL != params->ht_capa) {
-                StaParams.htcap_present = 1;
-                vos_mem_copy(&StaParams.HTCap, params->ht_capa, sizeof(tSirHTCap));
-            }
+            //if (NULL != params->ht_capa) {
+            //    StaParams.htcap_present = 1;
+            //    vos_mem_copy(&StaParams.HTCap, params->ht_capa, sizeof(tSirHTCap));
+            //}
 
-            StaParams.supported_rates_len = params->supported_rates_len;
+            //StaParams.supported_rates_len = params->supported_rates_len;
 
             /*
              * Note : The Maximum sizeof supported_rates sent by the Supplicant
@@ -20940,7 +20941,7 @@ static int __wlan_hdd_change_station(struct wiphy *wiphy,
 
             /* To avoid Data Corruption, set to max length
                to SIR_MAC_MAX_SUPP_RATES */
-            if (StaParams.supported_rates_len > SIR_MAC_MAX_SUPP_RATES)
+            /*if (StaParams.supported_rates_len > SIR_MAC_MAX_SUPP_RATES)
                 StaParams.supported_rates_len = SIR_MAC_MAX_SUPP_RATES;
 
             if (0 != StaParams.supported_rates_len) {
@@ -20952,12 +20953,12 @@ static int __wlan_hdd_change_station(struct wiphy *wiphy,
                 for (i=0; i < StaParams.supported_rates_len; i++)
                     VOS_TRACE( VOS_MODULE_ID_HDD, VOS_TRACE_LEVEL_INFO,
                                "[%d]: %0x", i, StaParams.supported_rates[i]);
-            }
+                               }*/
 
-            if (NULL != params->vht_capa) {
+            /*if (NULL != params->vht_capa) {
                 StaParams.vhtcap_present = 1;
                 vos_mem_copy(&StaParams.VHTCap, params->vht_capa, sizeof(tSirVHTCap));
-            }
+                }*/
 
             if (0 != params->ext_capab_len ) {
                 /*Define A Macro : TODO Sunil*/
@@ -20970,10 +20971,10 @@ static int __wlan_hdd_change_station(struct wiphy *wiphy,
                 }
             }
 
-            if (pHddCtx->cfg_ini->fEnableTDLSWmmMode &&
-                (params->ht_capa || params->vht_capa ||
-                (params->sta_flags_set & BIT(NL80211_STA_FLAG_WME))))
-                is_qos_wmm_sta = true;
+            //if (pHddCtx->cfg_ini->fEnableTDLSWmmMode &&
+            //    (params->ht_capa || params->vht_capa ||
+            //    (params->sta_flags_set & BIT(NL80211_STA_FLAG_WME))))
+            //    is_qos_wmm_sta = true;
 
             hddLog(VOS_TRACE_LEVEL_INFO,
                    FL("%s: TDLS Peer is QOS capable is_qos_wmm_sta= %d HTcapPresent = %d"),
@@ -25267,7 +25268,7 @@ static int __wlan_hdd_cfg80211_connect( struct wiphy *wiphy,
                             req->bssid, req->ssid,
                             req->ssid_len);
                 if (bss) {
-                    cfg80211_assoc_timeout(ndev, bss);
+                  //cfg80211_assoc_timeout(ndev, bss);
                     return -ETIMEDOUT;
                 }
             }

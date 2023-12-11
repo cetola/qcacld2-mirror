@@ -1279,7 +1279,10 @@ VOS_STATUS hdd_mon_rx_packet_cbk(v_VOID_t *vos_ctx, adf_nbuf_t rx_buf,
 			 * This is the last packet on the chain
 			 * Scheduling rx sirq
 			 */
-			rxstat = netif_rx_ni(skb);
+			//rxstat = netif_rx_ni(skb);
+      rcu_read_lock_bh();
+      netif_receive_skb(skb);
+      rcu_read_unlock_bh();
 		}
 
 		if (NET_RX_SUCCESS == rxstat)
@@ -1344,7 +1347,10 @@ VOS_STATUS hdd_vir_mon_rx_cbk(v_VOID_t *vos_ctx, adf_nbuf_t rx_buf,
 			 * This is the last packet on the chain
 			 * Scheduling rx sirq
 			 */
-			rxstat = netif_rx_ni(skb);
+			//rxstat = netif_rx_ni(skb);
+      rcu_read_lock_bh();
+      netif_receive_skb(skb);
+      rcu_read_unlock_bh();
 		}
 
 		skb = skb_next;
@@ -1476,8 +1482,10 @@ VOS_STATUS hdd_rx_packet_cbk(v_VOID_t *vosContext,
    while (NULL != skb) {
       skb_next = skb->next;
 
+      // FIXME HACK
       if (((pHddStaCtx->conn_info.proxyARPService) &&
-         cfg80211_is_gratuitous_arp_unsolicited_na(skb)) ||
+           false
+           /*cfg80211_is_gratuitous_arp_unsolicited_na(skb)*/) ||
          vos_is_load_unload_in_progress(VOS_MODULE_ID_VOSS, NULL)) {
             ++pAdapter->hdd_stats.hddTxRxStats.rxDropped[cpu_index];
             VOS_TRACE(VOS_MODULE_ID_HDD_DATA, VOS_TRACE_LEVEL_INFO,
@@ -1588,7 +1596,10 @@ VOS_STATUS hdd_rx_packet_cbk(v_VOID_t *vosContext,
            * This is the last packet on the chain
            * Scheduling rx sirq
            */
-          rxstat = netif_rx_ni(skb);
+          //rxstat = netif_rx_ni(skb);
+          rcu_read_lock_bh();
+          netif_receive_skb(skb);
+          rcu_read_unlock_bh();
       }
 
       if (NET_RX_SUCCESS == rxstat)

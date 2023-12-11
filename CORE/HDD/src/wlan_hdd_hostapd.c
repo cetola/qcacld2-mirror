@@ -1068,7 +1068,9 @@ static int __hdd_hostapd_set_mac_address(struct net_device *dev, void *addr)
    if (0 != ret)
        return ret;
 
-   memcpy(dev->dev_addr, psta_mac_addr->sa_data, ETH_ALEN);
+   //memcpy(dev->dev_addr, psta_mac_addr->sa_data, ETH_ALEN);
+   eth_hw_addr_set(dev, psta_mac_addr->sa_data);
+
    EXIT();
    return 0;
 }
@@ -1569,7 +1571,7 @@ VOS_STATUS hdd_chan_change_notify(hdd_adapter_t *hostapd_adapter,
 		hdd_update_chandef(hostapd_adapter, &chandef, cb_mode);
 
 #if defined(FORCE_MLO_SUPPORT)
-	cfg80211_ch_switch_notify(dev, &chandef, 0);
+	cfg80211_ch_switch_notify(dev, &chandef, 0, 0);
 #else
 	cfg80211_ch_switch_notify(dev, &chandef);
 #endif
@@ -9003,7 +9005,8 @@ hdd_adapter_t* hdd_wlan_create_ap_dev(hdd_context_t *pHddCtx,
         pWlanHostapdDev->mtu = HDD_DEFAULT_MTU;
         pWlanHostapdDev->tx_queue_len = HDD_NETDEV_TX_QUEUE_LEN;
 
-        vos_mem_copy(pWlanHostapdDev->dev_addr, (void *)macAddr,sizeof(tSirMacAddr));
+        //vos_mem_copy(pWlanHostapdDev->dev_addr, (void *)macAddr,sizeof(tSirMacAddr));
+        eth_hw_addr_set(pWlanHostapdDev, (void *)macAddr);
         vos_mem_copy(pHostapdAdapter->macAddressCurrent.bytes, (void *)macAddr, sizeof(tSirMacAddr));
 
         pHostapdAdapter->offloads_configured = FALSE;

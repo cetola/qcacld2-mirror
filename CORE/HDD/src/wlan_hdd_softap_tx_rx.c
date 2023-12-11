@@ -1000,7 +1000,10 @@ VOS_STATUS hdd_softap_rx_packet_cbk(v_VOID_t *vosContext,
           * This is the last packet on the chain
           * Scheduling rx sirq
           */
-         rxstat = netif_rx_ni(skb);
+         //rxstat = netif_rx_ni(skb);
+         rcu_read_lock_bh();
+         netif_receive_skb(skb);
+         rcu_read_unlock_bh();
       }
 
       if (NET_RX_SUCCESS == rxstat)
@@ -1329,4 +1332,3 @@ VOS_STATUS hdd_softap_GetStaId(hdd_adapter_t *pAdapter, v_MACADDR_t *pMacAddress
 
     return VOS_STATUS_E_FAILURE;
 }
-

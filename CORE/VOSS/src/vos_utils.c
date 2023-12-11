@@ -88,7 +88,7 @@
 #define AAD_LEN 20
 #define IV_SIZE_AES_128 16
 #define CMAC_IPN_LEN 6
-
+#define CRYPTO_ALG_TYPE_AHASH_MASK	0x0000000e
 
 /*----------------------------------------------------------------------------
  * Type Declarations
@@ -696,7 +696,7 @@ int hmac_sha1(v_U8_t *key, v_U8_t ksize, char *plaintext, v_U8_t psize,
     }
 
     ahash_request_set_callback(req, CRYPTO_TFM_REQ_MAY_BACKLOG,
-                               hmac_sha1_complete, &tresult);
+                               (crypto_completion_t)hmac_sha1_complete, &tresult);
 
     hash_buff = kzalloc(psize, GFP_KERNEL);
     if (!hash_buff) {
@@ -869,7 +869,7 @@ int hmac_md5(v_U8_t *key, v_U8_t ksize, char *plaintext, v_U8_t psize,
     }
 
     ahash_request_set_callback(req, CRYPTO_TFM_REQ_MAY_BACKLOG,
-                                        hmac_md5_complete, &tresult);
+                                        (crypto_completion_t)hmac_md5_complete, &tresult);
 
     hash_buff = kzalloc(psize, GFP_KERNEL);
     if (!hash_buff) {

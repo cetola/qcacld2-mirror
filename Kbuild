@@ -104,7 +104,7 @@ ifeq ($(KERNEL_BUILD), 0)
 
 	ifneq ($(CONFIG_MOBILE_ROUTER), y)
 	#Flag to enable TDLS feature
-	CONFIG_QCOM_TDLS := y
+	#CONFIG_QCOM_TDLS := y
 	endif
 
 	#Flag to enable Fast Transition (11r) feature
@@ -1163,7 +1163,7 @@ endif
 
 ifeq ($(CONFIG_TXRX_PERF_EXT), y)
 CDEFINES += -DCONFIG_IXC_TIMER \
-		-DCONFIG_PERF_MODE 
+		-DCONFIG_PERF_MODE
 endif
 
 ifeq ($(CONFIG_CUSTOMIZED_FIRMWARE_PATH), y)

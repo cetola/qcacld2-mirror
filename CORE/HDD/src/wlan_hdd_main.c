@@ -10765,7 +10765,8 @@ static int __hdd_set_mac_address(struct net_device *dev, void *addr)
 		return ret;
 
 	memcpy(&pAdapter->macAddressCurrent, psta_mac_addr->sa_data, ETH_ALEN);
-	memcpy(dev->dev_addr, psta_mac_addr->sa_data, ETH_ALEN);
+	//memcpy(dev->dev_addr, psta_mac_addr->sa_data, ETH_ALEN);
+  eth_hw_addr_set(dev, psta_mac_addr->sa_data);
 
 	EXIT();
 	return 0;
@@ -11232,7 +11233,9 @@ static hdd_adapter_t* hdd_alloc_station_adapter(hdd_context_t *pHddCtx,
       strlcpy(pAdapter->ifname, name, IFNAMSIZ);
 #endif
 
-      vos_mem_copy(pWlanDev->dev_addr, (void *)macAddr, sizeof(tSirMacAddr));
+      //vos_mem_copy(pWlanDev->dev_addr, (void *)macAddr, sizeof(tSirMacAddr));
+      eth_hw_addr_set(pWlanDev, (void *)macAddr);
+
       vos_mem_copy( pAdapter->macAddressCurrent.bytes, macAddr, sizeof(tSirMacAddr));
       pWlanDev->watchdog_timeo = HDD_TX_TIMEOUT;
       /*
@@ -11303,8 +11306,10 @@ static hdd_adapter_t *hdd_alloc_monitor_adapter(hdd_context_t *pHddCtx,
 	   /* Init the net_device structure */
 	   strlcpy(pwlan_dev->name, name, IFNAMSIZ);
 
-	   vos_mem_copy(pwlan_dev->dev_addr,
-			(void *)macAddr, sizeof(tSirMacAddr));
+	   //vos_mem_copy(pwlan_dev->dev_addr,
+     //	(void *)macAddr, sizeof(tSirMacAddr));
+     eth_hw_addr_set(pwlan_dev, (void *)macAddr);
+
 	   vos_mem_copy(pAdapter->macAddressCurrent.bytes,
 			macAddr, sizeof(tSirMacAddr));
 	   pwlan_dev->watchdog_timeo = HDD_TX_TIMEOUT;
