@@ -1,0 +1,9 @@
+Source: qcacld2-dkms
+Maintainer: Lukas F. Hartmann <lukas@mntre.com>
+Build-Depends: debhelper (>= 9), dkms
+
+Package: qcacld2-dkms
+Architecture: all
+Depends: ${misc:Depends}
+Description: DKMS source for the Qualcomm QCA9377 SDIO driver
+

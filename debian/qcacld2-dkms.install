@@ -1,0 +1,6 @@
+CORE          /usr/src/qcacld2-${env:DEB_VERSION_UPSTREAM}
+Kbuild        /usr/src/qcacld2-${env:DEB_VERSION_UPSTREAM}
+Kconfig       /usr/src/qcacld2-${env:DEB_VERSION_UPSTREAM}
+Makefile      /usr/src/qcacld2-${env:DEB_VERSION_UPSTREAM}
+firmware_bin  /usr/src/qcacld2-${env:DEB_VERSION_UPSTREAM}
+wcnss         /usr/src/qcacld2-${env:DEB_VERSION_UPSTREAM}

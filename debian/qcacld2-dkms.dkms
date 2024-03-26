@@ -1,0 +1,9 @@
+PACKAGE_NAME="qcacld2"
+PACKAGE_VERSION="#MODULE_VERSION#"
+BUILT_MODULE_NAME[0]="qcacld2"
+DEST_MODULE_LOCATION[0]="/extras"
+MAKE[0]="CONFIG_CLD_HL_SDIO_CORE=y CONFIG_FORCE_MLO_SUPPORT=y make -j4 -C M=${dkms_tree}/${PACKAGE_NAME}/${PACKAGE_VERSION}/build"
+CLEAN="make -C ${kernel_source_dir} M=${dkms_tree}/${PACKAGE_NAME}/${PACKAGE_VERSION}/build clean"
+AUTOINSTALL="yes"
+REMAKE_INITRD="no"
+
