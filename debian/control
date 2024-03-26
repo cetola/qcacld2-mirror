@@ -1,6 +1,9 @@
 Source: qcacld2-dkms
+Priority: optional
 Maintainer: Lukas F. Hartmann <lukas@mntre.com>
-Build-Depends: debhelper (>= 9), dkms
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-sequence-dkms,
 
 Package: qcacld2-dkms
 Architecture: all
