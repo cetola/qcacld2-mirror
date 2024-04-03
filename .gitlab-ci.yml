@@ -22,10 +22,10 @@ build:
     wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${CONFDEBPATH}?job=${JOB}"
     dpkg -x "$CONFDEBBASE" ./
     unxz usr/src/linux-config-*/config.arm64_none_arm64.xz
-    mv usr/src/linux-config-*/config.arm64_none_arm64 "${KERNSRC}/.config"
     rm *.deb
 
-    KERNSRC=linux-source-*
+    KERNSRC=$(echo linux-source-*)
+    mv usr/src/linux-config-*/config.arm64_none_arm64 "${KERNSRC}/.config"
 
     cd $KERNSRC
     make -j $(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
