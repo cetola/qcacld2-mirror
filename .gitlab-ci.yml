@@ -27,6 +27,10 @@ build:
 
     KERNSRC=linux-source-*
 
+    cd $KERNSRC
+    make -j $(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
+    cd -
+
     KBUILD_MODPOST_WARN=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=qcacld2 KERNEL_SRC=${KERNSRC} make
     mv qcacld2.ko "qcacld2-${KERNVER}.ko"
   artifacts:
