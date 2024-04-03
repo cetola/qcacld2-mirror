@@ -1,0 +1,27 @@
+image: debian:bullseye-slim
+
+build:
+  script: |
+    apt-get update
+    apt-get --yes install --no-install-recommends gcc-aarch64-linux-gnu build-essential bison flex device-tree-compiler git
+
+    JOB=reprepro
+    BRANCH=pocket-imx8mp-release
+    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/db/packages.db?job=${JOB}"
+
+    KERNVER=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Version: [^\]*' | cut -d ' ' -f 2)
+    KERNDEBPATH=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Filename: [^\]*' | cut -d ' ' -f 2)
+    KERNDEBBASE=$(basename -- "$KERNDEBPATH")
+
+    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${KERNDEBPATH}?job=${JOB}"
+    dpkg -x "$KERNDEBBASE" ./
+    tar xfJ usr/src/linux-source-*.tar.xz
+    rm *.deb
+
+    KERNSRC=linux-source-*
+
+    KBUILD_MODPOST_WARN=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=qcacld2 KERNEL_SRC=${KERNSRC} make
+    mv qcacld2.ko "qcacld2-${KERNVER}.ko"
+  artifacts:
+    paths:
+      - "*.ko"
