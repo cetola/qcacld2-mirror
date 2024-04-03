@@ -13,6 +13,7 @@ build:
     KERNDEBPATH=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Filename: [^\]*' | cut -d ' ' -f 2)
     KERNDEBBASE=$(basename -- "$KERNDEBPATH")
     CONFDEBPATH=${KERNDEBPATH/linux-source/linux-config}
+    CONFDEBPATH=${CONFDEBPATH/_all/_arm64}
 
     wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${KERNDEBPATH}?job=${JOB}"
     dpkg -x "$KERNDEBBASE" ./
