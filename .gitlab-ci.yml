@@ -24,16 +24,24 @@ build:
     unxz usr/src/linux-config-*/config.arm64_none_arm64.xz
     rm *.deb
 
+    # install kernel config
     KERNSRC=$(echo linux-source-*)
     mv usr/src/linux-config-*/config.arm64_none_arm64 "${KERNSRC}/.config"
 
+    # prepare kernel tree
     cd $KERNSRC
     make -j $(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
     cd -
 
+    # build driver
     KBUILD_MODPOST_WARN=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=qcacld2 KERNEL_SRC=${KERNSRC} make
-    mv qcacld2.ko "qcacld2-${KERNVER}.ko"
+
+    # build debian package
+    mkdir -p debian/opt/reform-qcacld2
+    mv qcacld2.ko "debian/opt/reform-qcacld2/qcacld2-${KERNVER}.ko"
+    sed -i "s/KERNELVERSION/$KERNVER/g' debian/DEBIAN/control
+    dpkg --build debian "reform-qcacld2-${KERNVER}.deb"
   artifacts:
     paths:
-      - "*.ko"
-      - firmware-deploy
+      - "debian"
+      - "*.deb"
