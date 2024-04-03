@@ -7,7 +7,7 @@ build:
 
     JOB=reprepro
     BRANCH=pocket-imx8mp-release
-    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/db/packages.db?job=${JOB}"
+    wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/db/packages.db?job=${JOB}"
 
     KERNVER=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Version: [^\]*' | cut -d ' ' -f 2)
     KERNDEBPATH=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Filename: [^\]*' | cut -d ' ' -f 2)
@@ -16,12 +16,11 @@ build:
     CONFDEBPATH=${CONFDEBPATH/_all/_arm64}
     CONFDEBBASE=$(basename -- "$CONFDEBPATH")
 
-    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${KERNDEBPATH}?job=${JOB}"
+    wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${KERNDEBPATH}?job=${JOB}"
     dpkg -x "$KERNDEBBASE" ./
     tar xfJ usr/src/linux-source-*.tar.xz
-    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${CONFDEBPATH}?job=${JOB}"
+    wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${CONFDEBPATH}?job=${JOB}"
     dpkg -x "$CONFDEBBASE" ./
-    tar xfJ usr/src/linux-config-*.tar.xz
     unxz usr/src/linux-config-*/config.arm64_none_arm64.xz
     mv usr/src/linux-config-*/config.arm64_none_arm64 "${KERNSRC}/.config"
     rm *.deb
