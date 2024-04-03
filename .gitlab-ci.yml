@@ -39,7 +39,7 @@ build:
     # build debian package
     mkdir -p debian/opt/reform-qcacld2
     mv qcacld2.ko "debian/opt/reform-qcacld2/qcacld2-${KERNVER}.ko"
-    sed -i "s/KERNELVERSION/$KERNVER/g' debian/DEBIAN/control
+    sed -i "s/KERNELVERSION/$KERNVER/g" debian/DEBIAN/control
     dpkg --build debian "reform-qcacld2-${KERNVER}.deb"
   artifacts:
     paths:
