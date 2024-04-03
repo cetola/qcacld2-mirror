@@ -3,7 +3,7 @@ image: debian:bullseye-slim
 build:
   script: |
     apt-get update
-    apt-get --yes install --no-install-recommends gcc-aarch64-linux-gnu build-essential bison flex device-tree-compiler git
+    apt-get --yes install --no-install-recommends gcc-aarch64-linux-gnu build-essential bison flex device-tree-compiler git wget db-util
 
     JOB=reprepro
     BRANCH=pocket-imx8mp-release
