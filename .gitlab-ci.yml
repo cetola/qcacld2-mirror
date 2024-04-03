@@ -3,7 +3,7 @@ image: debian:bullseye-slim
 build:
   script: |
     apt-get update
-    apt-get --yes install --no-install-recommends gcc-aarch64-linux-gnu build-essential bison flex device-tree-compiler git wget db-util ca-certificates
+    apt-get --yes install --no-install-recommends gcc-aarch64-linux-gnu build-essential bison flex device-tree-compiler git wget db-util ca-certificates xz-utils
 
     JOB=reprepro
     BRANCH=pocket-imx8mp-release
@@ -12,10 +12,16 @@ build:
     KERNVER=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Version: [^\]*' | cut -d ' ' -f 2)
     KERNDEBPATH=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Filename: [^\]*' | cut -d ' ' -f 2)
     KERNDEBBASE=$(basename -- "$KERNDEBPATH")
+    CONFDEBPATH=${KERNDEBPATH/linux-source/linux-config}
 
     wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${KERNDEBPATH}?job=${JOB}"
     dpkg -x "$KERNDEBBASE" ./
     tar xfJ usr/src/linux-source-*.tar.xz
+    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${CONFDEBPATH}?job=${JOB}"
+    dpkg -x "$CONFDEBBASE" ./
+    tar xfJ usr/src/linux-config-*.tar.xz
+    unxz usr/src/linux-config-*/config.arm64_none_arm64.xz
+    mv usr/src/linux-config-*/config.arm64_none_arm64 "${KERNSRC}/.config"
     rm *.deb
 
     KERNSRC=linux-source-*
