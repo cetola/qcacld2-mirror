@@ -11,7 +11,7 @@ build:
 
     KERNVER=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Version: [^\]*' | cut -d ' ' -f 2)
     KERNPACK=$(db_dump -p packages.db | grep "Package: linux-image-" | head -n1 | grep -o 'Package: [^\]*' | cut -d ' ' -f 2)
-    KERNPACKVER=${KERNPACKVER/linux-image-//}
+    KERNPACKVER=${KERNPACK/linux-image-/}
     KERNDEBPATH=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Filename: [^\]*' | cut -d ' ' -f 2)
     KERNDEBBASE=$(basename -- "$KERNDEBPATH")
     CONFDEBPATH=${KERNDEBPATH/linux-source/linux-config}
