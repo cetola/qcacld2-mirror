@@ -52,13 +52,9 @@ build:
     # build debian meta-package that tracks the latest version of the
     # actual driver package so it is auto-upgraded together with kernel upgrades
     # and that also includes a NeverAutoRemove snippet for /etc/apt/apt.conf.d/
+    # this package also contains the shared firmware for the drivers.
     sed -i "s/KERNELPACKAGEVERSION/$KERNPACKVER/g" debian-meta/DEBIAN/control
     sed -i "s/KERNELVERSION/$KERNVER/g" debian-meta/DEBIAN/control
-    echo KERNPACKVER: $KERNPACKVER
-    echo KERNVER: $KERNVER
-    echo debian-meta/DEBIAN/control:
-    cat debian-meta/DEBIAN/control
-    echo ----------------
     ## permissions are world writable by default in CI, fix that
     chmod -R og-w debian-meta
     ls -ltr debian-meta
