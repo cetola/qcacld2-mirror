@@ -56,7 +56,7 @@ build:
     # and that also includes a NeverAutoRemove snippet for /etc/apt/apt.conf.d/
     # this package also contains the shared firmware for the drivers.
     sed -i "s/KERNELRELEASE/$KERNELRELEASE/g" debian-meta/DEBIAN/control
-    sed -i "s/QCAPACKAGEVERSION/$QCAPACKAGEVERSION/g" debian/DEBIAN/control
+    sed -i "s/QCAPACKAGEVERSION/$QCAPACKAGEVERSION/g" debian-meta/DEBIAN/control
     ## permissions are world writable by default in CI, fix that
     chmod -R og-w debian-meta
     ls -ltr debian-meta
