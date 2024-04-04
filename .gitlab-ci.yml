@@ -45,7 +45,7 @@ build:
     sed -i "s/KERNELVERSION/$KERNVER/g" debian/DEBIAN/control
     sed -i "s/KERNELPACKAGENAME/$KERNPACK/g" debian/DEBIAN/control
     ## permissions are world writable by default in CI, fix that
-    chmod -R og-w debian/DEBIAN
+    chmod -R og-w debian
     ls -ltr debian
     dpkg --build debian "reform-qcacld2-${KERNVER}.deb"
 
@@ -54,8 +54,13 @@ build:
     # and that also includes a NeverAutoRemove snippet for /etc/apt/apt.conf.d/
     sed -i "s/KERNELPACKAGEVERSION/$KERNPACKVER/g" debian-meta/DEBIAN/control
     sed -i "s/KERNELVERSION/$KERNVER/g" debian-meta/DEBIAN/control
+    echo KERNPACKVER: $KERNPACKVER
+    echo KERNVER: $KERNVER
+    echo debian-meta/DEBIAN/control:
+    cat debian-meta/DEBIAN/control
+    echo ----------------
     ## permissions are world writable by default in CI, fix that
-    chmod -R og-w debian-meta/DEBIAN
+    chmod -R og-w debian-meta
     ls -ltr debian-meta
     dpkg --build debian-meta "reform-qcacld2.deb"
 
