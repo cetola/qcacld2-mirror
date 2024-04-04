@@ -1,0 +1,4 @@
+NeverAutoRemove {
+  # the wi-fi driver packages built for each linux-image-...-reform2-arm64
+  "^reform-qcacld2-.*";
+};
