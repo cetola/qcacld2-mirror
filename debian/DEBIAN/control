@@ -1,5 +1,5 @@
-Package: reform-qcacld2-KERNELPACKAGEVERSION
-Version: KERNELVERSION
+Package: reform-qcacld2-KERNELRELEASE
+Version: QCAPACKAGEVERSION
 Priority: optional
 Maintainer: Lukas F. Hartmann <lukas@mntre.com>
 Architecture: arm64

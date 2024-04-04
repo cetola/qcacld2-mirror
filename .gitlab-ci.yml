@@ -9,9 +9,11 @@ build:
     BRANCH=pocket-imx8mp-release
     wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/db/packages.db?job=${JOB}"
 
-    KERNVER=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Version: [^\]*' | cut -d ' ' -f 2)
-    KERNPACK=$(db_dump -p packages.db | grep "Package: linux-image-" | head -n1 | grep -o 'Package: [^\]*' | cut -d ' ' -f 2)
-    KERNPACKVER=${KERNPACK/linux-image-/}
+    QCAPACKAGEVERSION=$(date -u +"%Y%m%dT%H%M%SZ")
+    KERNELVERSION=$(db_dump -p packages.db | grep "Package: linux-image-" | head -n1 | grep -o 'Version: [^\]*' | cut -d ' ' -f 2)
+    KERNELPACKAGENAME=$(db_dump -p packages.db | grep "Package: linux-image-" | head -n1 | grep -o 'Package: [^\]*' | cut -d ' ' -f 2)
+    KERNELRELEASE=${KERNELPACKAGENAME/linux-image-/}
+
     KERNDEBPATH=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Filename: [^\]*' | cut -d ' ' -f 2)
     KERNDEBBASE=$(basename -- "$KERNDEBPATH")
     CONFDEBPATH=${KERNDEBPATH/linux-source/linux-config}
@@ -40,27 +42,28 @@ build:
 
     # build debian package
     mkdir -p debian/opt/reform-qcacld2
-    mv qcacld2.ko "debian/opt/reform-qcacld2/qcacld2-${KERNVER}.ko"
-    sed -i "s/KERNELPACKAGEVERSION/$KERNPACKVER/g" debian/DEBIAN/control
-    sed -i "s/KERNELVERSION/$KERNVER/g" debian/DEBIAN/control
-    sed -i "s/KERNELPACKAGENAME/$KERNPACK/g" debian/DEBIAN/control
+    mv qcacld2.ko "debian/opt/reform-qcacld2/qcacld2-${KERNELVERSION}.ko"
+    sed -i "s/KERNELRELEASE/$KERNELRELEASE/g" debian/DEBIAN/control
+    sed -i "s/QCAPACKAGEVERSION/$QCAPACKAGEVERSION/g" debian/DEBIAN/control
+    sed -i "s/KERNELPACKAGENAME/$KERNELPACKAGENAME/g" debian/DEBIAN/control
     ## permissions are world writable by default in CI, fix that
     chmod -R og-w debian
     ls -ltr debian
-    dpkg --build debian "reform-qcacld2-${KERNVER}.deb"
+    dpkg --build debian "reform-qcacld2-${KERNELRELEASE}_${QCAPACKAGEVERSION}_arm64.deb"
 
     # build debian meta-package that tracks the latest version of the
     # actual driver package so it is auto-upgraded together with kernel upgrades
     # and that also includes a NeverAutoRemove snippet for /etc/apt/apt.conf.d/
     # this package also contains the shared firmware for the drivers.
-    sed -i "s/KERNELPACKAGEVERSION/$KERNPACKVER/g" debian-meta/DEBIAN/control
-    sed -i "s/KERNELVERSION/$KERNVER/g" debian-meta/DEBIAN/control
+    sed -i "s/KERNELRELEASE/$KERNELRELEASE/g" debian-meta/DEBIAN/control
+    sed -i "s/QCAPACKAGEVERSION/$QCAPACKAGEVERSION/g" debian/DEBIAN/control
     ## permissions are world writable by default in CI, fix that
     chmod -R og-w debian-meta
     ls -ltr debian-meta
-    dpkg --build debian-meta "reform-qcacld2.deb"
+    dpkg --build debian-meta "reform-qcacld2_${QCAPACKAGEVERSION}_arm64.deb"
 
   artifacts:
     paths:
       - "debian"
+      - "debian-meta"
       - "*.deb"

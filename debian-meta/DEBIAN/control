@@ -1,8 +1,8 @@
-Package: reform-qcacld2
-Version: KERNELVERSION
+Package: reform-qcacld2-KERNELRELEASE
+Version: QCAPACKAGEVERSION
 Priority: optional
 Maintainer: Lukas F. Hartmann <lukas@mntre.com>
 Architecture: arm64
-Depends: reform-qcacld2-KERNELPACKAGEVERSION
+Depends: reform-qcacld2-KERNELRELEASE
 Description: Out-of-tree driver for QCA9733 Wi-Fi SDIO module contained in i.MX8MP module for MNT Reform/Pocket Reform, including firmware (non-free) (meta-package)
  This package depends on the latest kernel version-specific reform-qcacld-... package.
