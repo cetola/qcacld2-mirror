@@ -11171,7 +11171,7 @@ hdd_alloc_p2p_device_adapter(hdd_context_t *pHddCtx, tSirMacAddr macAddr,
 		     sizeof(tSirMacAddr));
 	vos_mem_copy(pAdapter->wdev.address, macAddr, sizeof(tSirMacAddr));
 
-	strlcpy(pAdapter->ifname, name, IFNAMSIZ);
+	strscpy(pAdapter->ifname, name, IFNAMSIZ);
 	/*
 	* kernel will consume ethernet header length buffer for hard_header,
 	* so just reserve it
@@ -11227,10 +11227,10 @@ static hdd_adapter_t* hdd_alloc_station_adapter(hdd_context_t *pHddCtx,
       pAdapter->isLinkUpSvcNeeded = FALSE;
       pAdapter->higherDtimTransition = eANI_BOOLEAN_TRUE;
       //Init the net_device structure
-      strlcpy(pWlanDev->name, name, IFNAMSIZ);
+      strscpy(pWlanDev->name, name, IFNAMSIZ);
 
 #ifdef SUPPORT_IFTYPE_P2P_DEVICE_VIF
-      strlcpy(pAdapter->ifname, name, IFNAMSIZ);
+      strscpy(pAdapter->ifname, name, IFNAMSIZ);
 #endif
 
       //vos_mem_copy(pWlanDev->dev_addr, (void *)macAddr, sizeof(tSirMacAddr));
@@ -11304,7 +11304,7 @@ static hdd_adapter_t *hdd_alloc_monitor_adapter(hdd_context_t *pHddCtx,
 	   pAdapter->isLinkUpSvcNeeded = FALSE;
 	   pAdapter->higherDtimTransition = eANI_BOOLEAN_TRUE;
 	   /* Init the net_device structure */
-	   strlcpy(pwlan_dev->name, name, IFNAMSIZ);
+	   strscpy(pwlan_dev->name, name, IFNAMSIZ);
 
 	   //vos_mem_copy(pwlan_dev->dev_addr,
      //	(void *)macAddr, sizeof(tSirMacAddr));
@@ -18880,7 +18880,7 @@ static int fwpath_changed_handler(const char *kmessage,
 		pr_info("%s : new_mode : %s, present_mode : %s\n", __func__,
 			kmessage, fwpath_mode_local);
 
-		strlcpy(fwpath_mode_local, kmessage,
+		strscpy(fwpath_mode_local, kmessage,
 			sizeof(fwpath_mode_local));
 
 		ready = vos_is_load_unload_ready(__func__);
@@ -19852,12 +19852,12 @@ int wlan_hdd_gen_wlan_version_pack(struct wlan_version_data *data,
     }
 
     data->chip_id = chip_id;
-    strlcpy(data->chip_name, chip_name, WLAN_SVC_MAX_STR_LEN);
+    strscpy(data->chip_name, chip_name, WLAN_SVC_MAX_STR_LEN);
     if (strncmp(chip_name, "Unknown", 7))
-        strlcpy(data->chip_from, "Qualcomm", WLAN_SVC_MAX_STR_LEN);
+        strscpy(data->chip_from, "Qualcomm", WLAN_SVC_MAX_STR_LEN);
     else
-        strlcpy(data->chip_from, "Unknown", WLAN_SVC_MAX_STR_LEN);
-    strlcpy(data->host_version, QWLAN_VERSIONSTR, WLAN_SVC_MAX_STR_LEN);
+        strscpy(data->chip_from, "Unknown", WLAN_SVC_MAX_STR_LEN);
+    strscpy(data->host_version, QWLAN_VERSIONSTR, WLAN_SVC_MAX_STR_LEN);
     scnprintf(data->fw_version, WLAN_SVC_MAX_STR_LEN, "%d.%d.%d.%d",
               (fw_version & 0xf0000000) >> 28,
               (fw_version & 0xf000000) >> 24,

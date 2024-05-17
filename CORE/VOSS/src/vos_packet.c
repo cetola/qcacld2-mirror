@@ -350,7 +350,7 @@ void vos_pkt_trace_buf_update
    ktime_get_real_ts64(&tv);
    trace_buffer[slot].event_sec_time = tv.tv_sec;
    trace_buffer[slot].event_msec_time = tv.tv_nsec / 1000;
-   strlcpy(trace_buffer[slot].event_string, event_string,
+   strscpy(trace_buffer[slot].event_string, event_string,
           sizeof(trace_buffer[slot].event_string));
 
    return;

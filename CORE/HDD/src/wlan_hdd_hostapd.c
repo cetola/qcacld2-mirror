@@ -8997,7 +8997,7 @@ hdd_adapter_t* hdd_wlan_create_ap_dev(hdd_context_t *pHddCtx,
                                       (int)vos_get_concurrency_mode());
 
         //Init the net_device structure
-        strlcpy(pWlanHostapdDev->name, (const char *)iface_name, IFNAMSIZ);
+        strscpy(pWlanHostapdDev->name, (const char *)iface_name, IFNAMSIZ);
 
         hdd_set_ap_ops( pHostapdAdapter->dev );
 
