@@ -1,0 +1,22 @@
+#!/bin/sh
+
+# Whenever the kernel package is updated, also install the latest version 
+# of the QCACLD WiFi driver for the QCA9377 SDIO chip in MNT Pocket Reform 
+# with i.MX8MPlus Module.
+#
+# Otherwise people can end up with the qcacld2 driver not matching the
+# kernel version, thus rendering Wi-Fi nonfunctional.
+#
+# We're shipping the driver as a binary because building it from source
+# on the platform takes a long time and is quite inconvenient.
+
+update_package() {
+  apt install -y reform-qcacld2
+}
+
+echo "Starting background process to update reform-qcacld2 driver package (for Wi-Fi) to match kernel version."
+
+# Background because we need to wait for the main running apt install process to finish
+
+update_package &
+
