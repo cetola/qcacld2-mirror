@@ -1570,10 +1570,10 @@ VOS_STATUS hdd_chan_change_notify(hdd_adapter_t *hostapd_adapter,
 	    (phy_mode == eCSR_DOT11_MODE_11ac_ONLY))
 		hdd_update_chandef(hostapd_adapter, &chandef, cb_mode);
 
-#if defined(FORCE_MLO_SUPPORT)
-	cfg80211_ch_switch_notify(dev, &chandef, 0);
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 9, 0))
+	cfg80211_ch_switch_notify(dev, &chandef, 0, 0);
 #else
-	cfg80211_ch_switch_notify(dev, &chandef);
+	cfg80211_ch_switch_notify(dev, &chandef, 0);
 #endif
 
 	return VOS_STATUS_SUCCESS;
