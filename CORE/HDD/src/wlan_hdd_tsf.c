@@ -1495,7 +1495,7 @@ int hdd_indicate_tsf(hdd_adapter_t *adapter, uint32_t *buf, int len)
 }
 
 #ifdef WLAN_FEATURE_TSF_PTP
-int wlan_get_ts_info(struct net_device *dev, struct ethtool_ts_info *info)
+int wlan_get_ts_info(struct net_device *dev, struct kernel_ethtool_ts_info *info)
 
 {
 	hdd_adapter_t *adapter = netdev_priv(dev);
