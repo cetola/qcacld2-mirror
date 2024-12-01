@@ -14,6 +14,28 @@ update_package() {
   apt install -y reform-qcacld2
 }
 
+# This script lives in /etc and is as such a config file and will not get
+# removed (unless with --purge) when the user uninstalls the reform-qcacld2
+# package. To avoid re-installing reform-qcacld2 even though the user
+# has removed it, check here if the kernel module provided by the package
+# reform-qcacld2-*-mnt-reform-arm64 is actually installed. If not, we do
+# not need to and should not proceed.
+
+if ! test -d /opt/reform-qcacld2/; then
+  echo "I: /opt/reform-qcacld2/ does not exist: not running reform-qcacld2 hook" >&2
+  exit 0
+fi
+
+if test -n "$(find /opt/reform-qcacld2/ -maxdepth 0 -type d -empty 2>/dev/null)"; then
+  echo "I: /opt/reform-qcacld2/ is empty: not running reform-qcacld2 hook" >&2
+  exit 0
+fi
+
+if test -z "$(find /opt/reform-qcacld2/ -maxdepth 1 -name 'qcacld2-*.ko' -print -quit)"; then
+  echo "I: No match for glob /opt/reform-qcacld2/qcacld2-*.ko: not running reform-qcacld2 hook" >&2
+  exit 0
+fi
+
 # If this script is not run on a real system with a real init process
 # but in a container-like chroot environment, then creating these
 # background processes without waiting for their completion will leave
