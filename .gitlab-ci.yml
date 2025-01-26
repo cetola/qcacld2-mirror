@@ -34,9 +34,7 @@ build:
     mv usr/src/linux-config-*/config.arm64_none_mnt-reform-arm64 "${KERNSRC}/.config"
 
     # prepare kernel tree
-    cd $KERNSRC
-    make -j $(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
-    cd -
+    make -C $KERNSRC -j $(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
 
     # build driver
     KBUILD_MODPOST_WARN=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=qcacld2 KERNEL_SRC=${KERNSRC} make
