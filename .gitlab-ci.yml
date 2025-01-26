@@ -26,12 +26,12 @@ build:
     tar xfJ usr/src/linux-source-*.tar.xz
     wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${CONFDEBPATH}?job=${JOB}"
     dpkg -x "$CONFDEBBASE" ./
-    unxz usr/src/linux-config-*/config.arm64_none_arm64.xz
+    unxz usr/src/linux-config-*/config.arm64_none_mnt-reform-arm64.xz
     rm *.deb
 
     # install kernel config
     KERNSRC=$(echo linux-source-*)
-    mv usr/src/linux-config-*/config.arm64_none_arm64 "${KERNSRC}/.config"
+    mv usr/src/linux-config-*/config.arm64_none_mnt-reform-arm64 "${KERNSRC}/.config"
 
     # prepare kernel tree
     cd $KERNSRC
