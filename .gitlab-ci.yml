@@ -7,7 +7,7 @@ build:
     apt-get --yes install --no-install-recommends gcc-aarch64-linux-gnu build-essential bison flex device-tree-compiler git wget db-util ca-certificates xz-utils libssl-dev bc
 
     JOB=reprepro
-    BRANCH=pocket-imx8mp-release
+    BRANCH=main
     wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/db/packages.db?job=${JOB}"
 
     QCAPACKAGEVERSION=$(date -u +"%Y%m%dT%H%M%SZ")
