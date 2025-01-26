@@ -1,12 +1,13 @@
-image: debian:bullseye-slim
+image: debian:bookworm-slim
 
 build:
   script: |
+    set -exu
     apt-get update
     apt-get --yes install --no-install-recommends gcc-aarch64-linux-gnu build-essential bison flex device-tree-compiler git wget db-util ca-certificates xz-utils libssl-dev bc
 
     JOB=reprepro
-    BRANCH=pocket-imx8mp-release
+    BRANCH=main
     wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/db/packages.db?job=${JOB}"
 
     QCAPACKAGEVERSION=$(date -u +"%Y%m%dT%H%M%SZ")
@@ -25,17 +26,15 @@ build:
     tar xfJ usr/src/linux-source-*.tar.xz
     wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${CONFDEBPATH}?job=${JOB}"
     dpkg -x "$CONFDEBBASE" ./
-    unxz usr/src/linux-config-*/config.arm64_none_arm64.xz
+    unxz usr/src/linux-config-*/config.arm64_none_mnt-reform-arm64.xz
     rm *.deb
 
     # install kernel config
     KERNSRC=$(echo linux-source-*)
-    mv usr/src/linux-config-*/config.arm64_none_arm64 "${KERNSRC}/.config"
+    mv usr/src/linux-config-*/config.arm64_none_mnt-reform-arm64 "${KERNSRC}/.config"
 
     # prepare kernel tree
-    cd $KERNSRC
-    make -j $(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
-    cd -
+    make -C $KERNSRC -j $(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
 
     # build driver
     KBUILD_MODPOST_WARN=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=qcacld2 KERNEL_SRC=${KERNSRC} make
