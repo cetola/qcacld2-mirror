@@ -107,8 +107,12 @@ __adf_os_hrtimer_init(adf_os_handle_t      hdl,
                     struct hrtimer   *timer,
                     __adf_os_hrtimer_func_t  func)
 {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
+    hrtimer_setup(timer, func, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+#else
     hrtimer_init(timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
     timer->function = func;
+#endif
     return A_STATUS_OK;
 }
 
