@@ -193,9 +193,15 @@ typedef struct timer_list               A_TIMER;
 /*
  * Cancel the Timer.
  */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
+#define A_UNTIMEOUT(pTimer) do {                                \
+    timer_delete((pTimer));                                        \
+} while (0)
+#else
 #define A_UNTIMEOUT(pTimer) do {                                \
     del_timer((pTimer));                                        \
 } while (0)
+#endif
 
 #define A_DELETE_TIMER(pTimer) do {                             \
 } while (0)

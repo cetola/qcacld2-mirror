@@ -3464,7 +3464,11 @@ int hif_pm_runtime_allow_suspend(void *ol_sc, void *data)
 	 */
 	if (hif_sc->prevent_suspend_cnt == 0 &&
 			hif_sc->runtime_timer_expires > 0) {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
+		timer_delete(&hif_sc->runtime_timer);
+#else
 		del_timer(&hif_sc->runtime_timer);
+#endif
 		hif_sc->runtime_timer_expires = 0;
 	}
 

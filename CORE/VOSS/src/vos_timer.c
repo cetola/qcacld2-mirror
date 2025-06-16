@@ -572,7 +572,11 @@ VOS_STATUS vos_timer_destroy ( vos_timer_t *timer )
          break;
       case VOS_TIMER_STATE_RUNNING:
          /* Stop the timer first */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
+         timer_delete(&(timer->platformInfo.Timer));
+#else
          del_timer(&(timer->platformInfo.Timer));
+#endif
          vStatus = VOS_STATUS_SUCCESS;
          break;
       case VOS_TIMER_STATE_STOPPED:
@@ -635,7 +639,11 @@ VOS_STATUS vos_timer_destroy ( vos_timer_t *timer )
          break;
       case VOS_TIMER_STATE_RUNNING:
          /* Stop the timer first */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
+         timer_delete(&(timer->platformInfo.Timer));
+#else
          del_timer(&(timer->platformInfo.Timer));
+#endif
          vStatus = VOS_STATUS_SUCCESS;
          break;
       case VOS_TIMER_STATE_STOPPED:
@@ -823,7 +831,11 @@ VOS_STATUS vos_timer_stop ( vos_timer_t *timer )
 
    timer->state = VOS_TIMER_STATE_STOPPED;
 
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
+   timer_delete(&(timer->platformInfo.Timer));
+#else
    del_timer(&(timer->platformInfo.Timer));
+#endif
 
    adf_os_spin_unlock_irqrestore( &timer->platformInfo.spinlock);
 
