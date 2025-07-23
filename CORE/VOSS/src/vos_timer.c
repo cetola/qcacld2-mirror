@@ -118,7 +118,9 @@ static void vos_linux_timer_callback (struct timer_list *t)
 static void vos_linux_timer_callback (void *data)
 #endif
 {
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+   vos_timer_t *timer = timer_container_of(timer, t, platformInfo.Timer);
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
    vos_timer_t *timer = from_timer(timer, t, platformInfo.Timer);
 #else
    vos_timer_t *timer = ( vos_timer_t *)data;

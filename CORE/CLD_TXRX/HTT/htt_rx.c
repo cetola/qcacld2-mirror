@@ -204,7 +204,14 @@ htt_rx_ring_fill_level(struct htt_pdev_t *pdev)
     return size;
 }
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+static void
+htt_rx_ring_refill_retry(struct timer_list *t)
+{
+	htt_pdev_handle pdev = timer_container_of(pdev, t, rx_ring.refill_retry_timer);
+	htt_rx_msdu_buff_replenish(pdev);
+}
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
 static void
 htt_rx_ring_refill_retry(struct timer_list *t)
 {
