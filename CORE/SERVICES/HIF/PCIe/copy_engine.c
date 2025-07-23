@@ -1304,7 +1304,12 @@ more_watermarks:
     A_TARGET_ACCESS_END(targid);
 }
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+static void
+CE_poll_timeout(struct timer_list *t)
+{
+   struct CE_state *CE_state = timer_container_of(CE_state, t, poll_timer);
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
 static void
 CE_poll_timeout(struct timer_list *t)
 {

@@ -159,7 +159,14 @@ static void SendPacketCompletion(HTC_TARGET *target, HTC_PACKET *pPacket)
     DoSendCompletion(pEndpoint,&container);
 }
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+void
+HTCSendCompleteCheckCleanup(struct timer_list *t)
+{
+	HTC_ENDPOINT *pEndpoint = timer_container_of(pEndpoint, t, ul_poll_timer);
+	HTCSendCompleteCheck(pEndpoint, 1);
+}
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
 void
 HTCSendCompleteCheckCleanup(struct timer_list *t)
 {

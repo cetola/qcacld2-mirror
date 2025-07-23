@@ -75,7 +75,10 @@ dfs_nol_delete(struct ath_dfs *dfs, u_int16_t delfreq, u_int16_t delchwidth);
 static
 OS_TIMER_FUNC(dfs_remove_from_nol)
 {
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+    struct dfs_nolelem *elem = timer_container_of(elem, t, nol_timer);
+    struct dfs_nol_timer_arg *nol_arg = elem->dfs_timer_arg;
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
     struct dfs_nolelem *elem = from_timer(elem, t, nol_timer);
     struct dfs_nol_timer_arg *nol_arg = elem->dfs_timer_arg;
 #else
