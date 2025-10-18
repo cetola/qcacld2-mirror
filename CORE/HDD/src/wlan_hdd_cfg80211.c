@@ -22354,9 +22354,16 @@ static inline bool wlan_hdd_cfg80211_validate_scan_req(struct
                    cfg80211 in kernel. Hence setting scan_req->notified to avoid
                    assertion. Kernel will take care of memory cleanup.
                 */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+                /* FIXME: The notified and info members were removed in
+                   f0df91b6a7120d85c873f5e77bc183fb6eccda16 -- do we need to
+                   do anything about them?
+                */
+#else
                 scan_req->notified = true;
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4,8,0))
                 scan_req->info.aborted = true;
+#endif
 #endif
                 hddLog(VOS_TRACE_LEVEL_ERROR, "Load/Unload in progress");
                 return false;
@@ -26147,6 +26154,9 @@ static int __wlan_hdd_cfg80211_set_wiphy_params(struct wiphy *wiphy,
 }
 
 static int wlan_hdd_cfg80211_set_wiphy_params(struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+                                                                int radio_idx,
+#endif
                                                                 u32 changed)
 {
      int ret;
@@ -26229,6 +26239,9 @@ static int wlan_hdd_cfg80211_set_txpower(struct wiphy *wiphy,
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(3,8,0) || defined(WITH_BACKPORTS)
         struct wireless_dev *wdev,
 #endif
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+        int radio_idx,
+#endif
         enum nl80211_tx_power_setting type,
         int dbm)
 {
@@ -26309,6 +26322,9 @@ static int __wlan_hdd_cfg80211_get_txpower(struct wiphy *wiphy,
 static int wlan_hdd_cfg80211_get_txpower(struct wiphy *wiphy,
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 8, 0) || defined(WITH_BACKPORTS)
 					 struct wireless_dev *wdev,
+#endif
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+					 int radio_idx,
 #endif
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 14, 0)
 					 unsigned int link_id,
