@@ -26154,6 +26154,9 @@ static int __wlan_hdd_cfg80211_set_wiphy_params(struct wiphy *wiphy,
 }
 
 static int wlan_hdd_cfg80211_set_wiphy_params(struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+                                                                int radio_idx,
+#endif
                                                                 u32 changed)
 {
      int ret;
@@ -26236,6 +26239,9 @@ static int wlan_hdd_cfg80211_set_txpower(struct wiphy *wiphy,
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(3,8,0) || defined(WITH_BACKPORTS)
         struct wireless_dev *wdev,
 #endif
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+        int radio_idx,
+#endif
         enum nl80211_tx_power_setting type,
         int dbm)
 {
@@ -26316,6 +26322,9 @@ static int __wlan_hdd_cfg80211_get_txpower(struct wiphy *wiphy,
 static int wlan_hdd_cfg80211_get_txpower(struct wiphy *wiphy,
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 8, 0) || defined(WITH_BACKPORTS)
 					 struct wireless_dev *wdev,
+#endif
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
+					 int radio_idx,
 #endif
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 14, 0)
 					 unsigned int link_id,
