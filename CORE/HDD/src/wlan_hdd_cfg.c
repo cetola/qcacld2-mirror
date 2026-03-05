@@ -50,6 +50,10 @@
 
 #include <linux/firmware.h>
 #include <linux/string.h>
+#include <linux/version.h>
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 0, 0)
+#include <linux/hex.h>
+#endif
 #include <wlan_hdd_includes.h>
 #include <wlan_hdd_main.h>
 #include <wlan_hdd_assoc.h>

@@ -64,6 +64,9 @@
 #ifdef WLAN_FEATURE_LPSS
 #include <vos_utils.h>
 #endif
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 0, 0)
+#include <linux/hex.h>
+#endif
 #include <linux/etherdevice.h>
 #include <linux/firmware.h>
 #include <wcnss_api.h>
