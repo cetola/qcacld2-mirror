@@ -9,6 +9,13 @@
 #
 # We're shipping the driver as a binary because building it from source
 # on the platform takes a long time and is quite inconvenient.
+#
+# Running apt inside a kernel hook can lead to a race condition when using
+# dpkg to configure the kernel package:
+#
+# dpkg: error: dpkg frontend lock was locked by /usr/bin/apt process with pid 8727
+# Note: removing the lock file is always wrong, can damage the locked area
+# and the entire system. See <https://wiki.debian.org/Teams/Dpkg/FAQ#db-lock>.
 
 update_package() {
   apt install -y reform-qcacld2
