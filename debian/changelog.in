@@ -1,4 +1,4 @@
-reform-qcacld2 ({{QCAPACKAGEVERSION}}) unstable; urgency=medium
+reform-qcacld2 ({{QCAPACKAGEVERSION}}) reform; urgency=medium
 
   * Automatically generated for MNT Debian repositories
 
