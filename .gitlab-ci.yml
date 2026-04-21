@@ -27,7 +27,7 @@ build:
 
     useradd --comment build --home-dir /home/build --create-home build
     runuser -u build -- sh -c 'mkdir -p ~/.config/sbuild'
-    runuser -u build -- sh -c 'echo "\$chroot_mode = \"unshare\";1;" > ~/.config/sbuild/config.pl'
+    runuser -u build -- sh -c 'echo "\$chroot_mode = \"unshare\";\$chroot_aliases->{reform} = \"unstable\";push @{\$unshare_mmdebstrap_distro_mangle}, qr/^reform\$/,\"unstable\";1;" > ~/.config/sbuild/config.pl'
     chown build -R .
     runuser -u build -- sbuild --verbose --no-run-lintian --no-run-autopkgtest --extra-package "$KERNDEBBASE" --extra-package "$CONFDEBBASE" --no-clean-source
 
