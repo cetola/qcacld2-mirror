@@ -1,18 +1,16 @@
-image: debian:bookworm-slim
+image: debian:trixie-slim
 
 build:
   script: |
     set -exu
     set +o pipefail
     apt-get update
-    apt-get --yes install --no-install-recommends gcc-aarch64-linux-gnu build-essential bison flex device-tree-compiler git wget db-util ca-certificates xz-utils libssl-dev bc
+    apt-get --yes install --no-install-recommends wget db-util ca-certificates git sbuild mmdebstrap uidmap mount iproute2 devscripts
 
     JOB=reprepro
     BRANCH=main
-    wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/db/packages.db?job=${JOB}"
+    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/db/packages.db?job=${JOB}"
 
-    QCAPACKAGEVERSION=$(date -u +"%Y%m%dT%H%M%SZ")
-    KERNELVERSION=$(db_dump -p packages.db | grep "Package: linux-image-" | head -n1 | grep -o 'Version: [^\]*' | cut -d ' ' -f 2)
     KERNELPACKAGENAME=$(db_dump -p packages.db | grep "Package: linux-image-" | head -n1 | grep -o 'Package: [^\]*' | cut -d ' ' -f 2)
     KERNELRELEASE=${KERNELPACKAGENAME/linux-image-/}
 
@@ -22,50 +20,22 @@ build:
     CONFDEBPATH=${CONFDEBPATH/_all/_arm64}
     CONFDEBBASE=$(basename -- "$CONFDEBPATH")
 
-    wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${KERNDEBPATH}?job=${JOB}"
-    dpkg -x "$KERNDEBBASE" ./
-    tar xfJ usr/src/linux-source-*.tar.xz
-    wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${CONFDEBPATH}?job=${JOB}"
-    dpkg -x "$CONFDEBBASE" ./
-    unxz usr/src/linux-config-*/config.arm64_none_mnt-reform-arm64.xz
-    rm *.deb
+    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${KERNDEBPATH}?job=${JOB}"
+    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${CONFDEBPATH}?job=${JOB}"
 
-    # install kernel config
-    KERNSRC=$(echo linux-source-*)
-    mv usr/src/linux-config-*/config.arm64_none_mnt-reform-arm64 "${KERNSRC}/.config"
+    ./createdeb.sh "$KERNELRELEASE" "$KERNDEBBASE"
 
-    # prepare kernel tree
-    make -C $KERNSRC -j $(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
+    useradd --comment build --home-dir /home/build --create-home build
+    runuser -u build -- sh -c 'mkdir -p ~/.config/sbuild'
+    runuser -u build -- sh -c 'echo "\$chroot_mode = \"unshare\";1;" > ~/.config/sbuild/config.pl'
+    chown build -R .
+    runuser -u build -- sbuild --verbose --no-run-lintian --no-run-autopkgtest --extra-package "$KERNDEBBASE" --extra-package "$CONFDEBBASE" --no-clean-source
 
-    # build driver
-    KBUILD_MODPOST_WARN=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=qcacld2 KERNEL_SRC=${KERNSRC} make
-
-    # build debian package
-    mkdir -p debian/opt/reform-qcacld2
-    mv qcacld2.ko "debian/opt/reform-qcacld2/qcacld2-${KERNELVERSION}.ko"
-    sed -i "s/KERNELRELEASE/$KERNELRELEASE/g" debian/DEBIAN/control
-    sed -i "s/QCAPACKAGEVERSION/$QCAPACKAGEVERSION/g" debian/DEBIAN/control
-    sed -i "s/KERNELPACKAGENAME/$KERNELPACKAGENAME/g" debian/DEBIAN/control
-    ## permissions are world writable by default in CI, fix that
-    chmod -R og-w debian
-    ls -ltr debian
-    dpkg --build debian "reform-qcacld2-${KERNELRELEASE}_${QCAPACKAGEVERSION}_arm64.deb"
-
-    # build debian meta-package that tracks the latest version of the
-    # actual driver package so it is auto-upgraded together with kernel upgrades
-    # and that also includes a NeverAutoRemove snippet for /etc/apt/apt.conf.d/
-    # this package also contains the shared firmware for the drivers.
-    sed -i "s/KERNELRELEASE/$KERNELRELEASE/g" debian-meta/DEBIAN/control
-    sed -i "s/QCAPACKAGEVERSION/$QCAPACKAGEVERSION/g" debian-meta/DEBIAN/control
-    ## permissions are world writable by default in CI, fix that
-    chmod -R og-w debian-meta
-    ## make sure the postinst.d script is executable
-    chmod a+x debian-meta/etc/kernel/postinst.d/reform-qcacld2
-    ls -ltr debian-meta
-    dpkg --build debian-meta "reform-qcacld2_${QCAPACKAGEVERSION}_arm64.deb"
+    rm "$KERNDEBBASE" "$CONFDEBBASE"
+    dcmd mv ../*.changes .
 
   artifacts:
     paths:
-      - "debian"
-      - "debian-meta"
       - "*.deb"
+      - "*.buildinfo"
+      - "*.changes"
