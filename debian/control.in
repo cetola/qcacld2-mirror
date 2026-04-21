@@ -1,0 +1,35 @@
+Source: reform-qcacld2
+Priority: optional
+Section: non-free/kernel
+Maintainer: Lucie L. Hartmann <lucie@mntre.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ bc,
+ bison,
+ device-tree-compiler,
+ flex,
+ gcc-aarch64-linux-gnu,
+ libssl-dev,
+ linux-config-{{KERNEL_SHORTVER}} (= {{KERNEL_FULLVER}}),
+ linux-source-{{KERNEL_SHORTVER}} (= {{KERNEL_FULLVER}}),
+ xz-utils,
+Standards-Version: 4.7.0
+
+Package: reform-qcacld2
+Architecture: arm64
+Depends:
+ reform-qcacld2-{{KERNEL_ABINAME}},
+Description: Out-of-tree driver for QCA9733 Wi-Fi SDIO module (metapackage)
+ The QCA9733 is contained in i.MX8MP module for MNT Reform/Pocket Reform.
+ .
+ This package depends on the latest kernel version-specific reform-qcacld-*
+ package.
+
+# will create a package like reform-qcacld2-6.19.13-mnt-reform-arm64
+Package: reform-qcacld2-{{KERNEL_ABINAME}}
+Architecture: arm64
+Depends:
+ linux-image-{{KERNEL_ABINAME}},
+Description: Out-of-tree driver for QCA9733 Wi-Fi SDIO module
+ The QCA9733 is contained in i.MX8MP module for MNT Reform/Pocket Reform.
+ This package includes the non-free firmware.
