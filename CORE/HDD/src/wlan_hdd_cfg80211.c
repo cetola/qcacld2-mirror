@@ -21396,7 +21396,11 @@ static int __wlan_hdd_cfg80211_add_key( struct wiphy *wiphy,
 }
 
 static int wlan_hdd_cfg80211_add_key( struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                                      struct wireless_dev *wdev,
+#else
                                       struct net_device *ndev,
+#endif
 #if defined(FORCE_MLO_SUPPORT)
                                       int link_id,
 #endif
@@ -21407,7 +21411,11 @@ static int wlan_hdd_cfg80211_add_key( struct wiphy *wiphy,
 {
     int ret;
     vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+    ret = __wlan_hdd_cfg80211_add_key(wiphy, wdev->netdev, key_index, pairwise,
+#else
     ret = __wlan_hdd_cfg80211_add_key(wiphy, ndev, key_index, pairwise,
+#endif
                                       mac_addr, params);
     vos_ssr_unprotect(__func__);
 
@@ -21493,7 +21501,11 @@ static int __wlan_hdd_cfg80211_get_key(
 
 static int wlan_hdd_cfg80211_get_key(
                         struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                        struct wireless_dev *wdev,
+#else
                         struct net_device *ndev,
+#endif
 #if defined(FORCE_MLO_SUPPORT)
                         int link_id,
 #endif
@@ -21505,7 +21517,11 @@ static int wlan_hdd_cfg80211_get_key(
     int ret;
 
     vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+    ret = __wlan_hdd_cfg80211_get_key(wiphy, wdev->netdev, key_index, pairwise,
+#else
     ret = __wlan_hdd_cfg80211_get_key(wiphy, ndev, key_index, pairwise,
+#endif
                                     mac_addr, cookie, callback);
     vos_ssr_unprotect(__func__);
 
@@ -21640,7 +21656,11 @@ static int __wlan_hdd_cfg80211_del_key(struct wiphy *wiphy,
  * Return: 0 for success, error number on failure.
  */
 static int wlan_hdd_cfg80211_del_key(struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+					struct wireless_dev *wdev,
+#else
 					struct net_device *dev,
+#endif
 #if defined(FORCE_MLO_SUPPORT)
 					int link_id,
 #endif
@@ -21650,7 +21670,11 @@ static int wlan_hdd_cfg80211_del_key(struct wiphy *wiphy,
 	int ret;
 
 	vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+	ret = __wlan_hdd_cfg80211_del_key(wiphy, wdev->netdev, key_index,
+#else
 	ret = __wlan_hdd_cfg80211_del_key(wiphy, dev, key_index,
+#endif
 					  pairwise, mac_addr);
 	vos_ssr_unprotect(__func__);
 
@@ -28056,7 +28080,11 @@ static int __wlan_hdd_set_default_mgmt_key(struct wiphy *wiphy,
  * Return: 0 on success, error number on failure
  */
 static int wlan_hdd_set_default_mgmt_key(struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+					   struct wireless_dev *wdev,
+#else
 					   struct net_device *netdev,
+#endif
 #if defined(FORCE_MLO_SUPPORT)
 					   int link_id,
 #endif
@@ -28065,7 +28093,11 @@ static int wlan_hdd_set_default_mgmt_key(struct wiphy *wiphy,
 	int ret;
 
 	vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+	ret = __wlan_hdd_set_default_mgmt_key(wiphy, wdev->netdev, key_index);
+#else
 	ret = __wlan_hdd_set_default_mgmt_key(wiphy, netdev, key_index);
+#endif
 	vos_ssr_unprotect(__func__);
 
 	return ret;
