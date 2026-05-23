@@ -1056,10 +1056,16 @@ void wlan_hdd_restart_sap(hdd_adapter_t *ap_adapter)
         delStaParams.mac = NULL;
         delStaParams.subtype = SIR_MAC_MGMT_DEAUTH >> 4;
         delStaParams.reason_code = eCsrForcedDeauthSta;
-        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy, ap_adapter->dev,
+#endif
+        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                                      &ap_adapter->wdev,
+#else
+                                      ap_adapter->dev,
+#endif
+#ifdef CFG80211_DEL_STA_V2
                                       &delStaParams);
 #else
-        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy, ap_adapter->dev,
                                       NULL);
 #endif
         hdd_cleanup_actionframe(pHddCtx, ap_adapter);
@@ -20614,10 +20620,16 @@ void wlan_hdd_stop_sap(hdd_adapter_t *ap_adapter)
         delStaParams.mac = NULL;
         delStaParams.subtype = SIR_MAC_MGMT_DEAUTH >> 4;
         delStaParams.reason_code = eCsrForcedDeauthSta;
-        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy, ap_adapter->dev,
+#endif
+        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                                      &ap_adapter->wdev,
+#else
+                                      ap_adapter->dev,
+#endif
+#ifdef CFG80211_DEL_STA_V2
                                       &delStaParams);
 #else
-        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy, ap_adapter->dev,
                                       NULL);
 #endif
         hdd_cleanup_actionframe(hdd_ctx, ap_adapter);
