@@ -53,6 +53,8 @@
 #include "vos_sched.h"
 #include "wlan_hdd_request_manager.h"
 
+#include <linux/version.h>
+
 //Ms to Micro Sec
 #define MS_TO_MUS(x)   ((x)*1000)
 
@@ -2018,7 +2020,11 @@ int __wlan_hdd_mgmt_tx(struct wiphy *wiphy, struct net_device *dev,
     }
 
     if (type == SIR_MAC_MGMT_FRAME && subType == SIR_MAC_MGMT_ACTION &&
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+        len > IEEE80211_MIN_ACTION_SIZE(category))
+#else
         len > IEEE80211_MIN_ACTION_SIZE)
+#endif
         hddLog(LOG1, FL("category: %d, actionID: %d"),
                buf[WLAN_HDD_PUBLIC_ACTION_FRAME_BODY_OFFSET +
                WLAN_HDD_PUBLIC_ACTION_FRAME_CATEGORY_OFFSET],
