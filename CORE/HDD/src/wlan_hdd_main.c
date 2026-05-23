@@ -13754,7 +13754,12 @@ VOS_STATUS hdd_start_all_adapters( hdd_context_t *pHddCtx )
             hddLog(VOS_TRACE_LEVEL_ERROR, "%s [SSR] send restart supplicant",
                                                        __func__);
             /* event supplicant to restart */
-            cfg80211_del_sta(pAdapter->dev,
+            cfg80211_del_sta(
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                      &pAdapter->wdev,
+#else
+                      pAdapter->dev,
+#endif
                       (const u8 *)&bcastMac.bytes[0], GFP_KERNEL);
 #endif
             break;
