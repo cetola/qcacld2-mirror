@@ -21016,7 +21016,12 @@ static int __wlan_hdd_change_station(struct wiphy *wiphy,
  *
  * Return: 0 for success, error number on failure.
  */
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 16, 0)) || defined(WITH_BACKPORTS)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+static int wlan_hdd_change_station(struct wiphy *wiphy,
+				   struct wireless_dev *wdev,
+				   const u8 *mac,
+				   struct station_parameters *params)
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 16, 0)) || defined(WITH_BACKPORTS)
 static int wlan_hdd_change_station(struct wiphy *wiphy,
 				   struct net_device *dev,
 				   const u8 *mac,
@@ -21031,7 +21036,11 @@ static int wlan_hdd_change_station(struct wiphy *wiphy,
 	int ret;
 
 	vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+	ret = __wlan_hdd_change_station(wiphy, wdev->netdev, mac, params);
+#else
 	ret = __wlan_hdd_change_station(wiphy, dev, mac, params);
+#endif
 	vos_ssr_unprotect(__func__);
 
 	return ret;
@@ -21396,7 +21405,11 @@ static int __wlan_hdd_cfg80211_add_key( struct wiphy *wiphy,
 }
 
 static int wlan_hdd_cfg80211_add_key( struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                                      struct wireless_dev *wdev,
+#else
                                       struct net_device *ndev,
+#endif
 #if defined(FORCE_MLO_SUPPORT)
                                       int link_id,
 #endif
@@ -21407,7 +21420,11 @@ static int wlan_hdd_cfg80211_add_key( struct wiphy *wiphy,
 {
     int ret;
     vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+    ret = __wlan_hdd_cfg80211_add_key(wiphy, wdev->netdev, key_index, pairwise,
+#else
     ret = __wlan_hdd_cfg80211_add_key(wiphy, ndev, key_index, pairwise,
+#endif
                                       mac_addr, params);
     vos_ssr_unprotect(__func__);
 
@@ -21493,7 +21510,11 @@ static int __wlan_hdd_cfg80211_get_key(
 
 static int wlan_hdd_cfg80211_get_key(
                         struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                        struct wireless_dev *wdev,
+#else
                         struct net_device *ndev,
+#endif
 #if defined(FORCE_MLO_SUPPORT)
                         int link_id,
 #endif
@@ -21505,7 +21526,11 @@ static int wlan_hdd_cfg80211_get_key(
     int ret;
 
     vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+    ret = __wlan_hdd_cfg80211_get_key(wiphy, wdev->netdev, key_index, pairwise,
+#else
     ret = __wlan_hdd_cfg80211_get_key(wiphy, ndev, key_index, pairwise,
+#endif
                                     mac_addr, cookie, callback);
     vos_ssr_unprotect(__func__);
 
@@ -21640,7 +21665,11 @@ static int __wlan_hdd_cfg80211_del_key(struct wiphy *wiphy,
  * Return: 0 for success, error number on failure.
  */
 static int wlan_hdd_cfg80211_del_key(struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+					struct wireless_dev *wdev,
+#else
 					struct net_device *dev,
+#endif
 #if defined(FORCE_MLO_SUPPORT)
 					int link_id,
 #endif
@@ -21650,7 +21679,11 @@ static int wlan_hdd_cfg80211_del_key(struct wiphy *wiphy,
 	int ret;
 
 	vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+	ret = __wlan_hdd_cfg80211_del_key(wiphy, wdev->netdev, key_index,
+#else
 	ret = __wlan_hdd_cfg80211_del_key(wiphy, dev, key_index,
+#endif
 					  pairwise, mac_addr);
 	vos_ssr_unprotect(__func__);
 
@@ -27906,19 +27939,32 @@ static int __wlan_hdd_cfg80211_dump_station(struct wiphy *wiphy,
 }
 
 static int wlan_hdd_cfg80211_dump_station(struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+					struct wireless_dev *wdev,
+#else
 					struct net_device *dev,
+#endif
 					int idx, u8 *mac,
 					struct station_info *sinfo)
 {
 	int ret;
 
 	vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+	ret = __wlan_hdd_cfg80211_dump_station(wiphy, wdev->netdev, idx, mac, sinfo);
+#else
 	ret = __wlan_hdd_cfg80211_dump_station(wiphy, dev, idx, mac, sinfo);
+#endif
 	vos_ssr_unprotect(__func__);
 	return ret;
 }
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,16,0)) || defined(WITH_BACKPORTS)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+static int wlan_hdd_cfg80211_get_station(struct wiphy *wiphy,
+                                         struct wireless_dev *wdev,
+                                         const u8* mac,
+                                         struct station_info *sinfo)
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(3,16,0)) || defined(WITH_BACKPORTS)
 static int wlan_hdd_cfg80211_get_station(struct wiphy *wiphy,
                                          struct net_device *dev,
                                          const u8* mac,
@@ -27933,7 +27979,11 @@ static int wlan_hdd_cfg80211_get_station(struct wiphy *wiphy,
     int ret;
 
     vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+    ret = __wlan_hdd_cfg80211_get_station(wiphy, wdev->netdev, mac, sinfo);
+#else
     ret = __wlan_hdd_cfg80211_get_station(wiphy, dev, mac, sinfo);
+#endif
     vos_ssr_unprotect(__func__);
 
     return ret;
@@ -28056,7 +28106,11 @@ static int __wlan_hdd_set_default_mgmt_key(struct wiphy *wiphy,
  * Return: 0 on success, error number on failure
  */
 static int wlan_hdd_set_default_mgmt_key(struct wiphy *wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+					   struct wireless_dev *wdev,
+#else
 					   struct net_device *netdev,
+#endif
 #if defined(FORCE_MLO_SUPPORT)
 					   int link_id,
 #endif
@@ -28065,7 +28119,11 @@ static int wlan_hdd_set_default_mgmt_key(struct wiphy *wiphy,
 	int ret;
 
 	vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+	ret = __wlan_hdd_set_default_mgmt_key(wiphy, wdev->netdev, key_index);
+#else
 	ret = __wlan_hdd_set_default_mgmt_key(wiphy, netdev, key_index);
+#endif
 	vos_ssr_unprotect(__func__);
 
 	return ret;
@@ -28314,18 +28372,18 @@ fn_end:
     return 0;
 }
 
-#ifdef CFG80211_DEL_STA_V2
 int wlan_hdd_cfg80211_del_station(struct wiphy *wiphy,
-                                         struct net_device *dev,
-                                         struct station_del_parameters *param)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                                  struct wireless_dev *wdev,
 #else
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,16,0)) || defined(WITH_BACKPORTS)
-int wlan_hdd_cfg80211_del_station(struct wiphy *wiphy,
-                                  struct net_device *dev, const u8 *mac)
-#else
-int wlan_hdd_cfg80211_del_station(struct wiphy *wiphy,
-                                  struct net_device *dev, u8 *mac)
+                                  struct net_device *dev,
 #endif
+#ifdef CFG80211_DEL_STA_V2
+                                  struct station_del_parameters *param)
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(3,16,0)) || defined(WITH_BACKPORTS)
+                                  const u8 *mac)
+#else
+                                  u8 *mac)
 #endif
 {
     int ret;
@@ -28346,7 +28404,11 @@ int wlan_hdd_cfg80211_del_station(struct wiphy *wiphy,
     WLANSAP_PopulateDelStaParams(mac, eSIR_MAC_DEAUTH_LEAVING_BSS_REASON,
                                  (SIR_MAC_MGMT_DEAUTH >> 4), &delStaParams);
 #endif
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+    ret = __wlan_hdd_cfg80211_del_station(wiphy, wdev->netdev, &delStaParams);
+#else
     ret = __wlan_hdd_cfg80211_del_station(wiphy, dev, &delStaParams);
+#endif
     vos_ssr_unprotect(__func__);
 
     return ret;
@@ -28396,8 +28458,12 @@ static int __wlan_hdd_cfg80211_add_station(struct wiphy *wiphy,
     return status;
 }
 
-
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,16,0)) || defined(WITH_BACKPORTS)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+static int wlan_hdd_cfg80211_add_station(struct wiphy *wiphy,
+                                         struct wireless_dev *wdev,
+                                         const u8 *mac,
+                                         struct station_parameters *params)
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(3,16,0)) || defined(WITH_BACKPORTS)
 static int wlan_hdd_cfg80211_add_station(struct wiphy *wiphy,
                                          struct net_device *dev,
                                          const u8 *mac,
@@ -28412,7 +28478,11 @@ static int wlan_hdd_cfg80211_add_station(struct wiphy *wiphy,
     int ret;
 
     vos_ssr_protect(__func__);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+    ret = __wlan_hdd_cfg80211_add_station(wiphy, wdev->netdev, mac, params);
+#else
     ret = __wlan_hdd_cfg80211_add_station(wiphy, dev, mac, params);
+#endif
     vos_ssr_unprotect(__func__);
 
     return ret;
