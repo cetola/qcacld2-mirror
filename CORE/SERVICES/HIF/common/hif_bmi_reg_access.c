@@ -35,6 +35,10 @@
 #include "if_ath_sdio.h"
 #include "regtable.h"
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,2,0))
+#include <linux/device-id/sdio.h>
+#endif
+
 #define BMI_COMMUNICATION_TIMEOUT       100000
 
 static A_BOOL pendingEventsFuncCheck = FALSE;
