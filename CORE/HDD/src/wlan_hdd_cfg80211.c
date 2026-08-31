@@ -16799,8 +16799,10 @@ int wlan_hdd_cfg80211_init(struct device *dev,
     wiphy->flags |= WIPHY_FLAG_HAS_CHANNEL_SWITCH;
 #endif
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7,2,0))
     if (pCfg->sub_20_channel_width)
         wiphy->flags |= WIPHY_FLAG_SUPPORTS_5_10_MHZ;
+#endif
 
     wiphy->features |= NL80211_FEATURE_INACTIVITY_TIMER;
 
