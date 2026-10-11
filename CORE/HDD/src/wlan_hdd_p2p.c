@@ -1468,7 +1468,9 @@ static int wlan_hdd_request_remain_on_channel( struct wiphy *wiphy,
     pRemainChanCtx->duration = duration;
     pRemainChanCtx->p2pRemOnChanTimeStamp = vos_timer_get_system_time();
     pRemainChanCtx->dev = dev;
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7,3,0))
     *cookie = (uintptr_t) pRemainChanCtx;
+#endif
     pRemainChanCtx->cookie = *cookie;
     pRemainChanCtx->rem_on_chan_request = request_type;
 
@@ -1590,7 +1592,12 @@ int wlan_hdd_cfg80211_remain_on_channel( struct wiphy *wiphy,
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(3,8,0)) && !defined(WITH_BACKPORTS)
                                 enum nl80211_channel_type channel_type,
 #endif
-                                unsigned int duration, u64 *cookie
+                                unsigned int duration,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,3,0))
+                                u64 cookie
+#else
+                                u64 *cookie
+#endif
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,2,0))
                                 , const u8 *rx_addr
 #endif
@@ -1609,7 +1616,13 @@ int wlan_hdd_cfg80211_remain_on_channel( struct wiphy *wiphy,
 #if (LINUX_VERSION_CODE < KERNEL_VERSION(3,8,0)) && !defined(WITH_BACKPORTS)
                                                channel_type,
 #endif
-                                               duration, cookie);
+                                               duration,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,3,0))
+                                               &cookie
+#else
+                                               cookie
+#endif
+                                               );
    vos_ssr_unprotect(__func__);
 
    return ret;
@@ -1763,7 +1776,7 @@ int __wlan_hdd_cfg80211_cancel_remain_on_channel( struct wiphy *wiphy,
     adf_os_spin_lock(&pHddCtx->hdd_roc_req_q.lock);
     list_for_each_safe(tmp, q, &pHddCtx->hdd_roc_req_q.anchor) {
         curr_roc_req = list_entry(tmp, hdd_roc_req_t, node);
-        if ((uintptr_t)curr_roc_req->pRemainChanCtx == cookie) {
+        if (curr_roc_req->pRemainChanCtx->cookie == cookie) {
             status = hdd_list_remove_node(&pHddCtx->hdd_roc_req_q,
                                    (hdd_list_node_t*)curr_roc_req);
             adf_os_spin_unlock(&pHddCtx->hdd_roc_req_q.lock);
@@ -2331,6 +2344,9 @@ int __wlan_hdd_mgmt_tx(struct wiphy *wiphy, struct net_device *dev,
         vos_mem_copy( cfgState->buf, buf, len);
 
         mutex_lock(&cfgState->remain_on_chan_ctx_lock);
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,3,0))
+       cfgState->action_cookie = *cookie;
+#else
        if( cfgState->remain_on_chan_ctx )
        {
           cfgState->action_cookie = cfgState->remain_on_chan_ctx->cookie;
@@ -2341,6 +2357,7 @@ int __wlan_hdd_mgmt_tx(struct wiphy *wiphy, struct net_device *dev,
           *cookie = (uintptr_t) cfgState->buf;
           cfgState->action_cookie = *cookie;
        }
+#endif
         mutex_unlock(&cfgState->remain_on_chan_ctx_lock);
     }
 
@@ -2427,7 +2444,9 @@ err:
     }
     return 0;
 err_rem_channel:
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(7,3,0))
     *cookie = (uintptr_t)cfgState;
+#endif
     cfg80211_mgmt_tx_status(
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,6,0)) || defined(WITH_BACKPORTS)
                             pAdapter->dev->ieee80211_ptr,
@@ -2439,7 +2458,10 @@ err_rem_channel:
     return 0;
 }
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,14,0)) || defined(WITH_BACKPORTS)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,3,0))
+int wlan_hdd_mgmt_tx(struct wiphy *wiphy, struct wireless_dev *wdev,
+                     struct cfg80211_mgmt_tx_params *params, u64 cookie)
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(3,14,0)) || defined(WITH_BACKPORTS)
 int wlan_hdd_mgmt_tx(struct wiphy *wiphy, struct wireless_dev *wdev,
                      struct cfg80211_mgmt_tx_params *params, u64 *cookie)
 #elif (LINUX_VERSION_CODE >= KERNEL_VERSION(3,6,0))
@@ -2470,7 +2492,12 @@ int wlan_hdd_mgmt_tx(struct wiphy *wiphy, struct net_device *dev,
     int ret;
 
     vos_ssr_protect(__func__);
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,14,0)) || defined(WITH_BACKPORTS)
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,3,0))
+    ret = __wlan_hdd_mgmt_tx(wiphy, wdev, params->chan, params->offchan,
+                             params->wait, params->buf, params->len,
+                             params->no_cck, params->dont_wait_for_ack,
+                             &cookie);
+#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(3,14,0)) || defined(WITH_BACKPORTS)
     ret = __wlan_hdd_mgmt_tx(wiphy, wdev, params->chan, params->offchan,
                              params->wait, params->buf, params->len,
                              params->no_cck, params->dont_wait_for_ack,
