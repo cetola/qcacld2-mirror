@@ -2778,7 +2778,13 @@ hdd_sendactionframe(hdd_adapter_t *pAdapter, const tANI_U8 *bssid,
    params.len = frame_len;
    params.no_cck = 1;
    params.dont_wait_for_ack = 1;
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,3,0))
+   /* Not a cfg80211 request, so the driver has to pick the cookie */
+   cookie = (uintptr_t)frame;
+   ret = wlan_hdd_mgmt_tx(NULL, &pAdapter->wdev, &params, cookie);
+#else
    ret = wlan_hdd_mgmt_tx(NULL, &pAdapter->wdev, &params, &cookie);
+#endif
 #else
    ret = wlan_hdd_mgmt_tx(NULL,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,6,0)) || defined(WITH_BACKPORTS)
