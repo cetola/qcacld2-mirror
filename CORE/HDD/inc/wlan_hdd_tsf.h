@@ -289,7 +289,7 @@ hdd_tsf_record_sk_for_skb(hdd_context_t *hdd_ctx, adf_nbuf_t nbuf)
  *
  * Return: Describe the execute result of this routine
  */
-int wlan_get_ts_info(struct net_device *dev, struct kernel_ethtool_ts_info *info);
+int wlan_get_ts_info(struct net_device *dev, struct ethtool_ts_info *info);
 #endif
 
 #endif
