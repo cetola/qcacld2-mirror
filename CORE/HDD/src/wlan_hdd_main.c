@@ -64,6 +64,9 @@
 #ifdef WLAN_FEATURE_LPSS
 #include <vos_utils.h>
 #endif
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 0, 0)
+#include <linux/hex.h>
+#endif
 #include <linux/etherdevice.h>
 #include <linux/firmware.h>
 #include <wcnss_api.h>
@@ -1053,10 +1056,16 @@ void wlan_hdd_restart_sap(hdd_adapter_t *ap_adapter)
         delStaParams.mac = NULL;
         delStaParams.subtype = SIR_MAC_MGMT_DEAUTH >> 4;
         delStaParams.reason_code = eCsrForcedDeauthSta;
-        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy, ap_adapter->dev,
+#endif
+        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                                      &ap_adapter->wdev,
+#else
+                                      ap_adapter->dev,
+#endif
+#ifdef CFG80211_DEL_STA_V2
                                       &delStaParams);
 #else
-        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy, ap_adapter->dev,
                                       NULL);
 #endif
         hdd_cleanup_actionframe(pHddCtx, ap_adapter);
@@ -2769,7 +2778,13 @@ hdd_sendactionframe(hdd_adapter_t *pAdapter, const tANI_U8 *bssid,
    params.len = frame_len;
    params.no_cck = 1;
    params.dont_wait_for_ack = 1;
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(7,3,0))
+   /* Not a cfg80211 request, so the driver has to pick the cookie */
+   cookie = (uintptr_t)frame;
+   ret = wlan_hdd_mgmt_tx(NULL, &pAdapter->wdev, &params, cookie);
+#else
    ret = wlan_hdd_mgmt_tx(NULL, &pAdapter->wdev, &params, &cookie);
+#endif
 #else
    ret = wlan_hdd_mgmt_tx(NULL,
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3,6,0)) || defined(WITH_BACKPORTS)
@@ -11171,7 +11186,7 @@ hdd_alloc_p2p_device_adapter(hdd_context_t *pHddCtx, tSirMacAddr macAddr,
 		     sizeof(tSirMacAddr));
 	vos_mem_copy(pAdapter->wdev.address, macAddr, sizeof(tSirMacAddr));
 
-	strlcpy(pAdapter->ifname, name, IFNAMSIZ);
+	strscpy(pAdapter->ifname, name, IFNAMSIZ);
 	/*
 	* kernel will consume ethernet header length buffer for hard_header,
 	* so just reserve it
@@ -11227,10 +11242,10 @@ static hdd_adapter_t* hdd_alloc_station_adapter(hdd_context_t *pHddCtx,
       pAdapter->isLinkUpSvcNeeded = FALSE;
       pAdapter->higherDtimTransition = eANI_BOOLEAN_TRUE;
       //Init the net_device structure
-      strlcpy(pWlanDev->name, name, IFNAMSIZ);
+      strscpy(pWlanDev->name, name, IFNAMSIZ);
 
 #ifdef SUPPORT_IFTYPE_P2P_DEVICE_VIF
-      strlcpy(pAdapter->ifname, name, IFNAMSIZ);
+      strscpy(pAdapter->ifname, name, IFNAMSIZ);
 #endif
 
       //vos_mem_copy(pWlanDev->dev_addr, (void *)macAddr, sizeof(tSirMacAddr));
@@ -11304,7 +11319,7 @@ static hdd_adapter_t *hdd_alloc_monitor_adapter(hdd_context_t *pHddCtx,
 	   pAdapter->isLinkUpSvcNeeded = FALSE;
 	   pAdapter->higherDtimTransition = eANI_BOOLEAN_TRUE;
 	   /* Init the net_device structure */
-	   strlcpy(pwlan_dev->name, name, IFNAMSIZ);
+	   strscpy(pwlan_dev->name, name, IFNAMSIZ);
 
 	   //vos_mem_copy(pwlan_dev->dev_addr,
      //	(void *)macAddr, sizeof(tSirMacAddr));
@@ -13751,7 +13766,12 @@ VOS_STATUS hdd_start_all_adapters( hdd_context_t *pHddCtx )
             hddLog(VOS_TRACE_LEVEL_ERROR, "%s [SSR] send restart supplicant",
                                                        __func__);
             /* event supplicant to restart */
-            cfg80211_del_sta(pAdapter->dev,
+            cfg80211_del_sta(
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                      &pAdapter->wdev,
+#else
+                      pAdapter->dev,
+#endif
                       (const u8 *)&bcastMac.bytes[0], GFP_KERNEL);
 #endif
             break;
@@ -18880,7 +18900,7 @@ static int fwpath_changed_handler(const char *kmessage,
 		pr_info("%s : new_mode : %s, present_mode : %s\n", __func__,
 			kmessage, fwpath_mode_local);
 
-		strlcpy(fwpath_mode_local, kmessage,
+		strscpy(fwpath_mode_local, kmessage,
 			sizeof(fwpath_mode_local));
 
 		ready = vos_is_load_unload_ready(__func__);
@@ -19852,12 +19872,12 @@ int wlan_hdd_gen_wlan_version_pack(struct wlan_version_data *data,
     }
 
     data->chip_id = chip_id;
-    strlcpy(data->chip_name, chip_name, WLAN_SVC_MAX_STR_LEN);
+    strscpy(data->chip_name, chip_name, WLAN_SVC_MAX_STR_LEN);
     if (strncmp(chip_name, "Unknown", 7))
-        strlcpy(data->chip_from, "Qualcomm", WLAN_SVC_MAX_STR_LEN);
+        strscpy(data->chip_from, "Qualcomm", WLAN_SVC_MAX_STR_LEN);
     else
-        strlcpy(data->chip_from, "Unknown", WLAN_SVC_MAX_STR_LEN);
-    strlcpy(data->host_version, QWLAN_VERSIONSTR, WLAN_SVC_MAX_STR_LEN);
+        strscpy(data->chip_from, "Unknown", WLAN_SVC_MAX_STR_LEN);
+    strscpy(data->host_version, QWLAN_VERSIONSTR, WLAN_SVC_MAX_STR_LEN);
     scnprintf(data->fw_version, WLAN_SVC_MAX_STR_LEN, "%d.%d.%d.%d",
               (fw_version & 0xf0000000) >> 28,
               (fw_version & 0xf000000) >> 24,
@@ -20606,10 +20626,16 @@ void wlan_hdd_stop_sap(hdd_adapter_t *ap_adapter)
         delStaParams.mac = NULL;
         delStaParams.subtype = SIR_MAC_MGMT_DEAUTH >> 4;
         delStaParams.reason_code = eCsrForcedDeauthSta;
-        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy, ap_adapter->dev,
+#endif
+        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy,
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                                      &ap_adapter->wdev,
+#else
+                                      ap_adapter->dev,
+#endif
+#ifdef CFG80211_DEL_STA_V2
                                       &delStaParams);
 #else
-        wlan_hdd_cfg80211_del_station(ap_adapter->wdev.wiphy, ap_adapter->dev,
                                       NULL);
 #endif
         hdd_cleanup_actionframe(hdd_ctx, ap_adapter);

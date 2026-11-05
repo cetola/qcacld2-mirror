@@ -1,0 +1,8 @@
+debian/99reform-qcacld2    etc/apt/apt.conf.d
+debian/bdwlan30.bin usr/lib/firmware/qcacld2
+debian/cfg.dat      usr/lib/firmware/wlan/qcacld2
+debian/otp30.bin    usr/lib/firmware/qcacld2
+debian/qcom_cfg.ini usr/lib/firmware/wlan/qcacld2
+debian/qwlan30.bin  usr/lib/firmware/qcacld2
+debian/reform-qcacld2.conf etc/modprobe.d
+debian/zz-reform-qcacld2      etc/kernel/postinst.d

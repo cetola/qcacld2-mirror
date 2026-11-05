@@ -1,0 +1,5 @@
+reform-qcacld2 ({{QCAPACKAGEVERSION}}) reform; urgency=medium
+
+  * Automatically generated for MNT Debian repositories
+
+ -- Lucie L. Hartmann <lucie@mntre.com>  {{CHANGELOGDATE}}

@@ -2359,7 +2359,12 @@ HIF_wake_target_cpu(struct hif_pci_softc *sc)
 
 #define HIF_MIN_SLEEP_INACTIVITY_TIME_MS     50
 #define HIF_SLEEP_INACTIVITY_TIMER_PERIOD_MS 60
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+static void
+HIF_sleep_entry(struct timer_list *t)
+{
+	 struct HIF_CE_state *hif_state = timer_container_of(hif_state, t, sleep_timer);
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
 static void
 HIF_sleep_entry(struct timer_list *t)
 {
@@ -3464,7 +3469,11 @@ int hif_pm_runtime_allow_suspend(void *ol_sc, void *data)
 	 */
 	if (hif_sc->prevent_suspend_cnt == 0 &&
 			hif_sc->runtime_timer_expires > 0) {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
+		timer_delete(&hif_sc->runtime_timer);
+#else
 		del_timer(&hif_sc->runtime_timer);
+#endif
 		hif_sc->runtime_timer_expires = 0;
 	}
 

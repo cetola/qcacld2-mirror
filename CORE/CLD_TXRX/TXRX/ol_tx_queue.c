@@ -970,7 +970,14 @@ ol_txrx_bad_peer_txctl_update_threshold(struct ol_txrx_pdev_t *pdev,
 			tx_limit;
 }
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+void
+ol_tx_pdev_peer_bal_timer(struct timer_list *t)
+{
+	int i;
+	struct ol_txrx_pdev_t *pdev =
+			timer_container_of(pdev, t, tx_peer_bal.peer_bal_timer);
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
 void
 ol_tx_pdev_peer_bal_timer(struct timer_list *t)
 {
@@ -1302,7 +1309,11 @@ u_int8_t ol_tx_pdev_is_target_empty(void)
     return 1;
 }
 
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+void ol_tx_pdev_throttle_phase_timer(struct timer_list *t)
+{
+   struct ol_txrx_pdev_t *pdev = timer_container_of(pdev, t, tx_throttle.phase_timer);
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
 void ol_tx_pdev_throttle_phase_timer(struct timer_list *t)
 {
    struct ol_txrx_pdev_t *pdev = from_timer(pdev, t, tx_throttle.phase_timer);
@@ -1361,7 +1372,14 @@ void ol_tx_pdev_throttle_phase_timer(void *context)
 }
 
 #ifdef QCA_SUPPORT_TXRX_VDEV_LL_TXQ
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+void ol_tx_pdev_throttle_tx_timer(struct timer_list *t)
+{
+	struct ol_txrx_pdev_t *pdev =
+			timer_container_of(pdev, t, tx_throttle.tx_timer);
+	ol_tx_pdev_ll_pause_queue_send_all(pdev);
+}
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
 void ol_tx_pdev_throttle_tx_timer(struct timer_list *t)
 {
 	struct ol_txrx_pdev_t *pdev =

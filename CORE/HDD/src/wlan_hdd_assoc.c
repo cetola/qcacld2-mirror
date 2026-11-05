@@ -1122,7 +1122,7 @@ void hdd_SendFTEvent(hdd_adapter_t *pAdapter)
     vos_mem_zero(buff, IW_CUSTOM_MAX);
 
     // Sme needs to send the RIC IEs first
-    str_len = strlcpy(buff, "RIC=", IW_CUSTOM_MAX);
+    str_len = strscpy(buff, "RIC=", IW_CUSTOM_MAX);
     sme_GetRICIEs( pHddCtx->hHal, pAdapter->sessionId, (u8 *)&(buff[str_len]),
             (IW_CUSTOM_MAX - str_len), &ric_ies_length );
     if (ric_ies_length == 0)
@@ -1139,7 +1139,7 @@ void hdd_SendFTEvent(hdd_adapter_t *pAdapter)
 
     // Sme needs to provide the Auth Resp
     vos_mem_zero(buff, IW_CUSTOM_MAX);
-    str_len = strlcpy(buff, "AUTH=", IW_CUSTOM_MAX);
+    str_len = strscpy(buff, "AUTH=", IW_CUSTOM_MAX);
     sme_GetFTPreAuthResponse(pHddCtx->hHal, pAdapter->sessionId,
                             (u8 *)&buff[str_len],
                             (IW_CUSTOM_MAX - str_len),
@@ -1234,7 +1234,7 @@ hdd_SendUpdateBeaconIEsEvent(hdd_adapter_t *pAdapter,
     }
     vos_mem_zero(buff, IW_CUSTOM_MAX);
 
-    strLen = strlcpy(buff,"BEACONIEs=", IW_CUSTOM_MAX);
+    strLen = strscpy(buff,"BEACONIEs=", IW_CUSTOM_MAX);
     currentLen = strLen + 1;
 
     totalIeLen = pCsrRoamInfo->nBeaconLength - BEACON_FRAME_IES_OFFSET;
@@ -3642,7 +3642,12 @@ static eHalStatus roamRoamConnectStatusUpdateHandler( hdd_adapter_t *pAdapter, t
          stainfo->filled = 0;
          stainfo->generation = pHddStaCtx->ibss_sta_generation;
 
-         cfg80211_new_sta(pAdapter->dev,
+         cfg80211_new_sta(
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                          &pAdapter->wdev,
+#else
+                          pAdapter->dev,
+#endif
                           (const u8 *)pRoamInfo->peerMac,
                           stainfo, GFP_KERNEL);
          vos_mem_free(stainfo);
@@ -3705,7 +3710,12 @@ static eHalStatus roamRoamConnectStatusUpdateHandler( hdd_adapter_t *pAdapter, t
          pHddCtx->sta_to_adapter[pRoamInfo->staId] = NULL;
          pHddStaCtx->ibss_sta_generation++;
 
-         cfg80211_del_sta(pAdapter->dev,
+         cfg80211_del_sta(
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                         &pAdapter->wdev,
+#else
+                         pAdapter->dev,
+#endif
                          (const u8 *)&pRoamInfo->peerMac,
                          GFP_KERNEL);
          break;

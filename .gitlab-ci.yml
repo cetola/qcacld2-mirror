@@ -1,39 +1,41 @@
-image: debian:bullseye-slim
+image: debian:trixie-slim
 
 build:
   script: |
+    set -exu
+    set +o pipefail
     apt-get update
-    apt-get --yes install --no-install-recommends gcc-aarch64-linux-gnu build-essential bison flex device-tree-compiler git wget db-util ca-certificates xz-utils libssl-dev bc
+    apt-get --yes install --no-install-recommends wget db-util ca-certificates git sbuild mmdebstrap uidmap mount iproute2 devscripts
 
     JOB=reprepro
-    BRANCH=pocket-imx8mp-release
-    wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/db/packages.db?job=${JOB}"
+    BRANCH=main
+    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/db/packages.db?job=${JOB}"
 
-    KERNVER=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Version: [^\]*' | cut -d ' ' -f 2)
+    KERNELPACKAGENAME=$(db_dump -p packages.db | grep "Package: linux-image-" | head -n1 | grep -o 'Package: [^\]*' | cut -d ' ' -f 2)
+    KERNELRELEASE=${KERNELPACKAGENAME/linux-image-/}
+
     KERNDEBPATH=$(db_dump -p packages.db | grep "Package: linux-source-" | head -n1 | grep -o 'Filename: [^\]*' | cut -d ' ' -f 2)
     KERNDEBBASE=$(basename -- "$KERNDEBPATH")
     CONFDEBPATH=${KERNDEBPATH/linux-source/linux-config}
     CONFDEBPATH=${CONFDEBPATH/_all/_arm64}
     CONFDEBBASE=$(basename -- "$CONFDEBPATH")
 
-    wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${KERNDEBPATH}?job=${JOB}"
-    dpkg -x "$KERNDEBBASE" ./
-    tar xfJ usr/src/linux-source-*.tar.xz
-    wget -q --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${CONFDEBPATH}?job=${JOB}"
-    dpkg -x "$CONFDEBBASE" ./
-    unxz usr/src/linux-config-*/config.arm64_none_arm64.xz
-    rm *.deb
+    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${KERNDEBPATH}?job=${JOB}"
+    wget --content-disposition "https://source.mnt.re/reform/reform-debian-packages/-/jobs/artifacts/${BRANCH}/raw/repo/${CONFDEBPATH}?job=${JOB}"
 
-    KERNSRC=$(echo linux-source-*)
-    mv usr/src/linux-config-*/config.arm64_none_arm64 "${KERNSRC}/.config"
+    ./createdeb.sh "$KERNELRELEASE" "$KERNDEBBASE"
 
-    cd $KERNSRC
-    make -j $(nproc) ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules_prepare
-    cd -
+    useradd --comment build --home-dir /home/build --create-home build
+    runuser -u build -- sh -c 'mkdir -p ~/.config/sbuild'
+    runuser -u build -- sh -c 'echo "\$chroot_mode = \"unshare\";\$chroot_aliases->{reform} = \"unstable\";push @{\$unshare_mmdebstrap_distro_mangle}, qr/^reform\$/,\"unstable\";1;" > ~/.config/sbuild/config.pl'
+    chown build -R .
+    runuser -u build -- sbuild --verbose --no-run-lintian --no-run-autopkgtest --extra-package "$KERNDEBBASE" --extra-package "$CONFDEBBASE" --no-clean-source
 
-    KBUILD_MODPOST_WARN=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- MODNAME=qcacld2 KERNEL_SRC=${KERNSRC} make
-    mv qcacld2.ko "qcacld2-${KERNVER}.ko"
+    rm "$KERNDEBBASE" "$CONFDEBBASE"
+    dcmd mv ../*.changes .
+
   artifacts:
     paths:
-      - "*.ko"
-      - firmware-deploy
+      - "*.deb"
+      - "*.buildinfo"
+      - "*.changes"

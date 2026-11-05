@@ -1570,10 +1570,10 @@ VOS_STATUS hdd_chan_change_notify(hdd_adapter_t *hostapd_adapter,
 	    (phy_mode == eCSR_DOT11_MODE_11ac_ONLY))
 		hdd_update_chandef(hostapd_adapter, &chandef, cb_mode);
 
-#if defined(FORCE_MLO_SUPPORT)
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(6, 9, 0))
 	cfg80211_ch_switch_notify(dev, &chandef, 0, 0);
 #else
-	cfg80211_ch_switch_notify(dev, &chandef);
+	cfg80211_ch_switch_notify(dev, &chandef, 0);
 #endif
 
 	return VOS_STATUS_SUCCESS;
@@ -2802,7 +2802,12 @@ VOS_STATUS hdd_hostapd_SAPEventCB( tpSap_Event pSapEvent, v_PVOID_t usrDataForCa
                   stainfo->filled |= STATION_INFO_ASSOC_REQ_IES;
 #endif
 #endif
-                  cfg80211_new_sta(dev,
+                  cfg80211_new_sta(
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                        &pHostapdAdapter->wdev,
+#else
+                        dev,
+#endif
                         (const u8 *)&event->staMac.bytes[0],
                         stainfo, GFP_KERNEL);
                   vos_mem_free(stainfo);
@@ -2938,7 +2943,12 @@ VOS_STATUS hdd_hostapd_SAPEventCB( tpSap_Event pSapEvent, v_PVOID_t usrDataForCa
                     MAC_ADDR_ARRAY(pSapEvent->sapevt.
                     sapStationDisassocCompleteEvent.staMac.bytes));
 
-                cfg80211_del_sta(dev,
+                cfg80211_del_sta(
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(7, 1, 0)
+                    &pHostapdAdapter->wdev,
+#else
+                    dev,
+#endif
                     (const u8 *)&pSapEvent->sapevt.sapStationDisassocCompleteEvent.staMac.bytes[0],
                     GFP_KERNEL);
             }
@@ -8997,7 +9007,7 @@ hdd_adapter_t* hdd_wlan_create_ap_dev(hdd_context_t *pHddCtx,
                                       (int)vos_get_concurrency_mode());
 
         //Init the net_device structure
-        strlcpy(pWlanHostapdDev->name, (const char *)iface_name, IFNAMSIZ);
+        strscpy(pWlanHostapdDev->name, (const char *)iface_name, IFNAMSIZ);
 
         hdd_set_ap_ops( pHostapdAdapter->dev );
 

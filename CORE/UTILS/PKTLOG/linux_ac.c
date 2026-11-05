@@ -235,6 +235,7 @@ ATH_SYSCTL_DECL(ath_sysctl_pktlog_enable, ctl, write, filp, buffer, lenp,
 	int ret, enable;
 	ol_ath_generic_softc_handle scn;
 	struct ol_pktlog_dev_t *pl_dev;
+  struct ctl_table* ctl_rw = (struct ctl_table*)ctl;
 
 	mutex_lock(&proc_mutex);
 	scn = (ol_ath_generic_softc_handle) ctl->extra1;
@@ -255,11 +256,11 @@ ATH_SYSCTL_DECL(ath_sysctl_pktlog_enable, ctl, write, filp, buffer, lenp,
 		return -ENODEV;
 	}
 
-	ctl->data = &enable;
-	ctl->maxlen = sizeof(enable);
+	ctl_rw->data = &enable;
+	ctl_rw->maxlen = sizeof(enable);
 
 	if (write) {
-		ret = ATH_SYSCTL_PROC_DOINTVEC(ctl, write, filp, buffer,
+		ret = ATH_SYSCTL_PROC_DOINTVEC(ctl_rw, write, filp, buffer,
 					       lenp, ppos);
 		if (ret == 0)
 			ret = pl_dev->pl_funcs->pktlog_enable(
@@ -269,15 +270,15 @@ ATH_SYSCTL_DECL(ath_sysctl_pktlog_enable, ctl, write, filp, buffer, lenp,
 			printk(PKTLOG_TAG "%s:proc_dointvec failed\n",
 			       __func__);
 	} else {
-		ret = ATH_SYSCTL_PROC_DOINTVEC(ctl, write, filp, buffer,
+		ret = ATH_SYSCTL_PROC_DOINTVEC(ctl_rw, write, filp, buffer,
 					       lenp, ppos);
 		if (ret)
 			printk(PKTLOG_TAG "%s:proc_dointvec failed\n",
 			       __func__);
 	}
 
-	ctl->data = NULL;
-	ctl->maxlen = 0;
+	ctl_rw->data = NULL;
+	ctl_rw->maxlen = 0;
 
 	mutex_unlock(&proc_mutex);
 	return ret;
@@ -296,6 +297,7 @@ ATH_SYSCTL_DECL(ath_sysctl_pktlog_size, ctl, write, filp, buffer, lenp,
 	int ret, size;
 	ol_ath_generic_softc_handle scn;
 	struct ol_pktlog_dev_t *pl_dev;
+  struct ctl_table* ctl_rw = (struct ctl_table*)ctl;
 
 	mutex_lock(&proc_mutex);
 	scn = (ol_ath_generic_softc_handle) ctl->extra1;
@@ -316,11 +318,11 @@ ATH_SYSCTL_DECL(ath_sysctl_pktlog_size, ctl, write, filp, buffer, lenp,
 		return -ENODEV;
 	}
 
-	ctl->data = &size;
-	ctl->maxlen = sizeof(size);
+	ctl_rw->data = &size;
+	ctl_rw->maxlen = sizeof(size);
 
 	if (write) {
-		ret = ATH_SYSCTL_PROC_DOINTVEC(ctl, write, filp, buffer,
+		ret = ATH_SYSCTL_PROC_DOINTVEC(ctl_rw, write, filp, buffer,
 					       lenp, ppos);
 		if (ret == 0)
 			ret = pl_dev->pl_funcs->pktlog_setsize(
@@ -328,12 +330,12 @@ ATH_SYSCTL_DECL(ath_sysctl_pktlog_size, ctl, write, filp, buffer, lenp,
 						size);
 	} else {
 		size = get_pktlog_bufsize(pl_dev);
-		ret = ATH_SYSCTL_PROC_DOINTVEC(ctl, write, filp, buffer,
+		ret = ATH_SYSCTL_PROC_DOINTVEC(ctl_rw, write, filp, buffer,
 					       lenp, ppos);
 	}
 
-	ctl->data = NULL;
-	ctl->maxlen = 0;
+	ctl_rw->data = NULL;
+	ctl_rw->maxlen = 0;
 
 	mutex_unlock(&proc_mutex);
 	return ret;

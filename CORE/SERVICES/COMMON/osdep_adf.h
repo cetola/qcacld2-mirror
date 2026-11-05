@@ -162,7 +162,7 @@ typedef unsigned long TQUEUE_ARG;
 #define mark_bh(a)
 
 #define ATH_SYSCTL_DECL(f, ctl, write, filp, buffer, lenp, ppos) \
-    f(struct ctl_table *ctl, int write, void *buffer,                   \
+    f(const struct ctl_table *ctl, int write, void *buffer,                   \
         size_t *lenp, loff_t *ppos)
 #define ATH_SYSCTL_PROC_DOINTVEC(ctl, write, filp, buffer, lenp, ppos) \
     proc_dointvec(ctl, write, buffer, lenp, ppos)
@@ -691,7 +691,9 @@ os_mesgq_handler(struct timer_list *t)
 os_mesgq_handler(void *timer_arg)
 #endif
 {
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 16, 0)
+    os_mesg_queue_t    *queue = timer_container_of(queue, t, _timer);
+#elif LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0)
     os_mesg_queue_t    *queue = from_timer(queue, t, _timer);
 #else
     os_mesg_queue_t    *queue = (os_mesg_queue_t*)timer_arg;
@@ -962,8 +964,12 @@ typedef struct scatterlist            sg_t;
 #define ARRAY_LENGTH(a)         (sizeof(a) / sizeof((a)[0]))
 #endif
 
+#ifndef MIN
 #define MIN(a, b)                adf_os_min(a, b)
+#endif
+#ifndef MAX
 #define MAX(a, b)                adf_os_max(a, b)
+#endif
 
 /*
  * PCI configuration space access

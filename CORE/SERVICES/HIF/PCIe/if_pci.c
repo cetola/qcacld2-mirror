@@ -1499,7 +1499,11 @@ static void hif_pci_pm_runtime_exit(struct hif_pci_softc *sc)
 	adf_os_atomic_set(&sc->pm_state, HIF_PM_RUNTIME_STATE_NONE);
 
 	hif_pci_pm_debugfs(sc, false);
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 15, 0)
+	timer_delete_sync(&sc->runtime_timer);
+#else
 	del_timer_sync(&sc->runtime_timer);
+#endif
 	vos_flush_work(&sc->pm_work);
 }
 
